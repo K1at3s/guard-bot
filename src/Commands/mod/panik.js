@@ -6,7 +6,12 @@ export const commandBase = {
   name: "panik", aliases: ["panic", "beast"], description: "Süreli katılım engeli açar, kapatır ve kalan süreyi gösterir.", perms: PermissionsBitField.Flags.Administrator, cooldown: 5,
   async run(client, message, args) {
     const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
-    const sub = args[0] ?? "durum";
+    const SUB = {
+      "durum": "durum", status: "durum", info: "durum",
+      "kapat": "kapat", close: "kapat", disable: "kapat", off: "kapat",
+      "aç": "aç", ac: "aç", on: "aç", enable: "aç", open: "aç",
+    };
+    const sub = SUB[args[0]] ?? args[0] ?? "durum";
     if (["durum","status","info"].includes(sub)) {
       const data = await settings(message.guild.id);
       return report(message, isTurkish ? "Panik modu" : "Panic mode", [[isTurkish?"Durum":"Status", data.raidUntil > new Date() ? (isTurkish?"Aktif • <t:":"Active • <t:") + Math.floor(data.raidUntil.getTime() / 1000) + (isTurkish?":R> biter":":R> ends") : (isTurkish?"Kapalı":"Off")]]);

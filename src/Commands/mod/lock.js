@@ -8,7 +8,12 @@ export const commandBase = {
   name: "lock", aliases: ["kilit"], description: "Kanalı kilitler; açarken önceki mesaj iznini geri yükler.", perms: PermissionsBitField.Flags.ManageChannels, cooldown: 3,
   async run(client, message, args) {
     const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
-    const sub = args[0] ?? "durum";
+    const SUB = {
+      "durum": "durum", status: "durum", info: "durum",
+      "aç": "aç", ac: "aç", open: "aç", unlock: "aç",
+      "kapat": "kapat", close: "kapat", lock: "kapat",
+    };
+    const sub = SUB[args[0]] ?? args[0] ?? "durum";
     if (!["aç", "kapat", "durum"].includes(sub)) throw new UserInputError(isTurkish ? "Kullanım: lock aç|kapat|durum [#kanal] [sebep]" : "Usage: lock open|close|status [#channel] [reason]");
     const targetId = snowflake(args[1]);
     const channel = targetId ? message.guild.channels.cache.get(targetId) : message.channel;
@@ -23,7 +28,7 @@ export const commandBase = {
       const overwrite = channel.permissionOverwrites.cache.get(message.guild.id);
       const current = overwrite?.deny.has(PermissionsBitField.Flags.SendMessages) ? false : overwrite?.allow.has(PermissionsBitField.Flags.SendMessages) ? true : null;
       if (["durum","status","info"].includes(sub)) return report(message, isTurkish ? "Kanal kilidi" : "Channel lock", [[isTurkish?"Kanal":"Channel", channel.name], [isTurkish?"Mesaj izni":"Send permission", current === false ? (isTurkish?"Engelli":"Denied") : current === true ? (isTurkish?"İzinli":"Allowed") : (isTurkish?"Devralınıyor":"Inherited")], [isTurkish?"Kayıtlı kilit":"Saved lock", saved ? (isTurkish?"Var":"Yes") : (isTurkish?"Yok":"No")]]);
-      const reason = reasonText(args.slice(targetId ? 2 : 1));
+      const reason = reasonText(args.slice(targetId ? 2 : 1), isTurkish ? "Sebep belirtilmedi" : "No reason provided");
       if (["kapat","close","lock"].includes(sub)) {
         if (saved) return message.reply(isTurkish ? "ℹ️ Kanal zaten bot tarafından kilitlenmiş." : "ℹ️ Channel is already locked by the bot.");
         await Guild.updateOne({ guildId: message.guild.id }, { $push: { channelLocks: { channelId: channel.id, sendMessages: current } } }, { upsert: true });

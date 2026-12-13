@@ -52,7 +52,7 @@ export const commandBase = {
           await Guild.updateOne({ guildId: message.guild.id }, { [["hariç-ekle","haric-ekle","exclude-add"].includes(key) ? "$addToSet" : "$pull"]: { "messagePolicy.ignoredChannels": id } }, { upsert: true });
           return message.reply(isTurkish ? "✅ Mesaj korumasının kanal istisnası güncellendi. Token sızıntısı kontrolü devam eder." : "✅ Message protection channel exception updated. Token leak scanning still applies.");
         }
-        set[`${(sub === "mesaj" || sub === "message") ? "messagePolicy" : "raidPolicy"}.${key}`] = policyValue((sub === "mesaj" || sub === "message") ? MESSAGE_OPTIONS : RAID_OPTIONS, key, raw);
+        set[`${(sub === "mesaj" || sub === "message") ? "messagePolicy" : "raidPolicy"}.${key}`] = policyValue((sub === "mesaj" || sub === "message") ? MESSAGE_OPTIONS : RAID_OPTIONS, key, raw, isTurkish);
       } else if (sub === "uyarı" || sub === "uyari" || sub === "warning") {
         const threshold = Number(key), ms = duration(raw);
         if (!Number.isInteger(threshold) || threshold < 1 || threshold > 20 || !ms) throw new UserInputError(isTurkish ? "Kullanım: ayarlar uyarı <1..20> <1m|1h|1d>" : "Usage: settings warning <1..20> <1m|1h|1d>");
@@ -62,7 +62,7 @@ export const commandBase = {
         const m = data.messagePolicy?.toObject?.() ?? data.messagePolicy ?? {};
         const r = data.raidPolicy?.toObject?.() ?? data.raidPolicy ?? {};
         const w = data.warningPolicy?.toObject?.() ?? data.warningPolicy ?? {};
-        const ignored = (m.ignoredChannels ?? []).map((id) => `<#${id}>`).join(", ") || "`Yok`";
+        const ignored = (m.ignoredChannels ?? []).map((id) => `<#${id}>`).join(", ") || (isTurkish ? "`Yok`" : "`None`");
         return report(message, isTurkish ? "Koruma politikaları" : "Protection policies", [
           [isTurkish ? "Mesaj" : "Message", [
             `${isTurkish ? "Davet linkleri" : "Invite links"}: ${m.invites ? (isTurkish?"🟢 Açık":"🟢 On") : (isTurkish?"🔴 Kapalı":"🔴 Off")}`,

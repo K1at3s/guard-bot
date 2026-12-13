@@ -45,11 +45,12 @@ export const commandBase = {
   perms: PermissionsBitField.Flags.Administrator,
   cooldown: 5,
   async run(client, message, args) {
+    const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
     if (args.length) {
       const [sub, raw] = args;
       const data = await settings(message.guild.id);
       if (sub === "liste" || sub === "list") {
-        const page = paginate(data.safelist, raw, 15);
+        const page = paginate(data.safelist, raw, 15, isTurkish);
         const items = page.items.map((uid) => `<@${uid}> (\`${uid}\`)`);
         return report(message, `${isTurkish ? "Güvenli liste" : "Safelist"} • ${page.page}/${page.pages}`, [[isTurkish?"Toplam":"Total", page.total], [isTurkish?"Üyeler":"Members", items.join("\n") || (isTurkish?"Liste boş":"List is empty")]]);
       }
@@ -58,11 +59,10 @@ export const commandBase = {
       if (sub === "kontrol" || sub === "check") return report(message, isTurkish ? "Muafiyet kontrolü" : "Exemption check", [[isTurkish?"Kullanıcı":"User", id], [isTurkish?"Guard muafiyeti":"Guard exemption", isExempt(message.guild, id, data) ? (isTurkish?"Var":"Yes") : (isTurkish?"Yok":"No")], [isTurkish?"Safelist kaydı":"Safelist entry", data.safelist.includes(id) ? (isTurkish?"Var":"Yes") : (isTurkish?"Yok":"No")]]);
       if (!["ekle","add","kaldır","kaldir","remove"].includes(sub)) throw new UserInputError(isTurkish ? "Kullanım: safelist ekle|kaldır|kontrol <ID> veya safelist liste [sayfa]" : "Usage: safelist add|remove|check <ID> or safelist list [page]");
       if ((sub === "ekle" || sub === "add") && data.safelist.length >= 200 && !data.safelist.includes(id)) throw new UserInputError(isTurkish ? "Güvenli liste en fazla 200 kullanıcı içerebilir." : "Safelist can contain at most 200 users.");
-      await updateSafelist(message.guild.id, [id], ["ekle","add"].includes(sub));
-      await recordCase(message, "safelist", id, ["ekle","add"].includes(sub) ? "ekle" : "kaldır");
+      await updateSafelist(message.guild.id, [id], ["ekle","add"].includes(sub), isTurkish);
+      await recordCase(message, "safelist", id, ["ekle","add"].includes(sub) ? (isTurkish ? "ekle" : "add") : (isTurkish ? "kaldır" : "remove"));
       return message.reply(isTurkish ? `✅ ${id}: güvenli liste ${sub} işlemi tamamlandı.` : `✅ ${id}: safelist ${["ekle","add"].includes(sub) ? "add" : "remove"} completed.`);
     }
-    const isTurkish = message.guild.preferredLocale?.startsWith("tr");
     if (!config.owners.includes(message.author.id)) {
       return message.reply(isTurkish ? "❌ Bu komutu sadece bot sahipleri kullanabilir." : "❌ Only bot owners can use this command.");
     }

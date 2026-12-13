@@ -12,6 +12,7 @@
 - **Presence:** Tüm botların aktivitesi `Playing PİST ❤️` olarak güncellendi.
 - **Log başlıkları:** Mevcut guard loglarına kategori emojileri ve yetkili/hedef ID'leri eklendi; moderasyon kayıtları işlem türüne göre emoji ve ayrıntı alanı gösterir.
 - **Lokalizasyon:** `setup` log kategori/kanal adları, kurulum logu ve `ayarlar` görünümü sunucu diline göre Türkçe/İngilizce üretilir. `snapshot` ve `komut-kanal` yanıtları da iki dilli hale getirildi; `komut-kanal` alt komut eşlemesi düzeltildi.
+- **Tam iki dilli komutlar:** `yardım`, `ping`, `kontrol`, `sicil`, `say`, `guard`, `safelist`, `uyar`, `kurtar`, `lock`, `panik`, `kapat` ve ortak moderasyon yardımcılarındaki tüm yanıt, hata, sayfalama, gerekçe ve işlem kaydı metinleri sunucu diline göre Türkçe/İngilizce üretilir. Slash komut ve seçenek açıklamaları `Türkçe / English` biçiminden otomatik ayrılır; `commandCatalog` üzerinden İngilizce komut adı, açıklama, kullanım ve örnekler eklendi. Güvenli liste paneli ve yedek/kilit işlem hataları da iki dillidir.
 - **Intentler:** `GuildVoiceStates`, `GuildScheduledEvents`, `AutoModerationConfiguration`, `AutoModerationExecution` eklendi.
 
 ## 2026-11-27

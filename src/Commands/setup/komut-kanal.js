@@ -4,7 +4,7 @@ import Guild from "../../Database/schemas/Guild.js";
 import { settings } from "../../Utils/guard.js";
 import { snowflake, paginate, report, recordCase } from "../../Utils/command.js";
 export const commandBase = {
-  name: "komut-kanal", aliases: ["komutkanal"], description: "Komut kanallarını listeler, ekler, çıkarır ve engeller.", perms: PermissionsBitField.Flags.ManageGuild, cooldown: 3,
+  name: "komut-kanal", aliases: ["komutkanal", "command-channel"], description: "Komut kanallarını listeler, ekler, çıkarır ve engeller.", perms: PermissionsBitField.Flags.ManageGuild, cooldown: 3,
   async run(client, message, args) {
     const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
     const RAW_ALIASES = {

@@ -18,6 +18,14 @@ const choices = (arr) => (o) => o.addChoices(...arr.map(([value, name]) => {
 
 const ALL_LOCALES = ['id','da','de','en-GB','en-US','es-ES','es-419','fr','hr','it','lt','hu','nl','no','pl','pt-BR','ro','fi','sv-SE','vi','tr','cs','el','bg','ru','uk','hi','th','zh-CN','ja','zh-TW','ko'];
 const locMap = (en, tr) => Object.fromEntries(ALL_LOCALES.map((l) => [l, l === 'tr' ? tr : en]));
+// "Türkçe / English" biçimindeki açıklamayı dile göre ayırır.
+const biSplit = (text) => {
+  const value = String(text ?? "");
+  const marker = value.indexOf(" / ");
+  return marker < 0
+    ? { tr: value, en: value }
+    : { tr: value.slice(0, marker), en: value.slice(marker + 3) };
+};
 const OPT_LOC = {
   uye:{tr:"uye","en-US":"member","en-GB":"member"}, member:{tr:"uye","en-US":"member","en-GB":"member"},
   sebep:{tr:"sebep","en-US":"reason","en-GB":"reason"}, reason:{tr:"sebep","en-US":"reason","en-GB":"reason"},
@@ -53,9 +61,12 @@ const S = (o, type, name, desc, req = true, extra, loc) => {
     const pair = OPT_NAMES[name] || [name,name];
     const trName = loc?.tr ?? pair[0];
     const enName = loc?.en ?? pair[1];
-    x.setName(name).setDescription(String(loc?.descEn ?? desc).slice(0,100)).setRequired(req);
+    const split = biSplit(desc);
+    const enDesc = String(loc?.descEn ?? split.en ?? desc).slice(0,100);
+    const trDesc = String(loc?.descTr ?? split.tr ?? desc).slice(0,100);
+    x.setName(name).setDescription(enDesc).setRequired(req);
     x.setNameLocalizations(locMap(enName, trName));
-    x.setDescriptionLocalizations(locMap(String(loc?.descEn ?? desc).slice(0,100), String(loc?.descTr ?? desc).slice(0,100)));
+    x.setDescriptionLocalizations(locMap(enDesc, trDesc));
     extra?.(x);
     return x;
   });
@@ -192,18 +203,24 @@ export function buildSlashCommands() {
   const out = [];
   for (const d of defs()) {
     const {en,tr} = enTr(d);
-    const b = new SlashCommandBuilder().setName(en).setDescription((d.descEn ?? d.desc).slice(0, 100));
+    const dSplit = biSplit(d.desc);
+    const descEn = String(d.descEn ?? dSplit.en).slice(0, 100);
+    const descTr = String(d.descTr ?? dSplit.tr).slice(0, 100);
+    const b = new SlashCommandBuilder().setName(en).setDescription(descEn);
     b.setNameLocalizations(locMap(en, tr));
-    b.setDescriptionLocalizations(locMap((d.descEn ?? d.desc).slice(0,100), (d.descTr ?? d.desc).slice(0,100)));
+    b.setDescriptionLocalizations(locMap(descEn, descTr));
     if (d.perms) b.setDefaultMemberPermissions(d.perms);
     if (d.subs) {
       for (const sub of d.subs) {
         b.addSubcommand((sc) => {
           const enN = sub.en ?? (/[çğıöşüİĞÖŞÜÇ]/.test(sub.tr||"") ? sub.name : (sub.tr || sub.name));
           const trN = sub.trName ?? (/[çğıöşüİĞÖŞÜÇ]/.test(sub.name) ? sub.name : (/[çğıöşüİĞÖŞÜÇ]/.test(sub.tr||"") ? sub.tr : sub.name));
-          sc.setName(enN).setDescription((sub.descEn ?? sub.desc).slice(0,100));
+          const sSplit = biSplit(sub.desc);
+          const sDescEn = String(sub.descEn ?? sSplit.en).slice(0, 100);
+          const sDescTr = String(sub.descTr ?? sSplit.tr).slice(0, 100);
+          sc.setName(enN).setDescription(sDescEn);
           sc.setNameLocalizations(locMap(enN, trN));
-          sc.setDescriptionLocalizations(locMap((sub.descEn ?? sub.desc).slice(0,100), (sub.descTr ?? sub.desc).slice(0,100)));
+          sc.setDescriptionLocalizations(locMap(sDescEn, sDescTr));
           sub.build?.(sc);
           return sc;
         });

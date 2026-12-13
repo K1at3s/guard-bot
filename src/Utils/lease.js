@@ -3,15 +3,17 @@ import OperationLease from "../Database/schemas/OperationLease.js";
 import { UserInputError } from "./errors.js";
 
 const DURATION_MS = 20 * 60000;
-export async function acquireLease(key) {
+export async function acquireLease(key, isTurkish = true) {
   const owner = randomUUID();
   let until = Date.now() + DURATION_MS;
   try {
     const acquired = await OperationLease.findOneAndUpdate({ _id: key, expiresAt: { $lte: new Date() } },
       { $set: { owner, expiresAt: new Date(until) } }, { upsert: true, new: true });
-    if (acquired?.owner !== owner) throw new Error("İşlem kilidinin sahipliği doğrulanamadı.");
+    if (acquired?.owner !== owner) throw new Error(isTurkish ? "İşlem kilidinin sahipliği doğrulanamadı." : "Operation lock ownership could not be verified.");
   } catch (err) {
-    if (err.code === 11000) throw new UserInputError("Bu sunucuda başka bir yedek/geri yükleme işlemi sürüyor.");
+    if (err.code === 11000) throw new UserInputError(isTurkish
+      ? "Bu sunucuda başka bir yedek/geri yükleme işlemi sürüyor."
+      : "Another backup/restore operation is already running in this server.");
     throw err;
   }
   let lost = false;
@@ -29,7 +31,7 @@ export async function acquireLease(key) {
   }, 30000);
   timer.unref();
   return {
-    assert() { if (lost || Date.now() >= until) throw new UserInputError("İşlem kilidi kaybedildi; güvenlik için işlem durduruldu."); },
+    assert() { if (lost || Date.now() >= until) throw new UserInputError(isTurkish ? "İşlem kilidi kaybedildi; güvenlik için işlem durduruldu." : "Operation lock was lost; the operation was stopped for safety."); },
     async release() { clearInterval(timer); await OperationLease.deleteOne({ _id: key, owner }); },
   };
 }

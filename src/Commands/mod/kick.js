@@ -6,7 +6,7 @@ export const commandBase = {
     const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
     const member = await resolveMember(message.guild, args[0]);
     assertTarget(message, member, "kickable");
-    const reason = reasonText(args.slice(1));
+    const reason = reasonText(args.slice(1), isTurkish ? "Sebep belirtilmedi" : "No reason provided");
     await member.kick(auditReason(message, reason));
     const id = await recordCase(message, "kick", member.id, reason);
     return report(message, isTurkish ? "Üye atıldı" : "Member kicked", [[isTurkish?"Üye":"Member", member.user.tag], [isTurkish?"Sebep":"Reason", reason], [isTurkish?"Kayıt":"Record", id]]);

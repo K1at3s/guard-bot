@@ -11,12 +11,15 @@ const COPYABLE = new Set([
   ChannelType.GuildAnnouncement, ChannelType.GuildStageVoice, ChannelType.GuildForum,
 ]);
 
+const isTr = (guild) => String(guild?.preferredLocale ?? "").toLowerCase().startsWith("tr");
+
 export async function takeSnapshot(guild, createdBy, log) {
-  if (busy.has(guild.id)) throw new Error("Bu sunucuda yedek işlemi sürüyor.");
+  const tr = isTr(guild);
+  if (busy.has(guild.id)) throw new Error(tr ? "Bu sunucuda yedek işlemi sürüyor." : "A backup operation is already running in this server.");
   busy.add(guild.id);
   let lease;
   try {
-  lease = await acquireLease(`structure:${guild.id}`);
+  lease = await acquireLease(`structure:${guild.id}`, tr);
   await Promise.all([guild.members.fetch(), guild.roles.fetch(), guild.channels.fetch()]);
   const roles = [...guild.roles.cache.values()]
     .filter((r) => r.id !== guild.id && !r.managed)
@@ -45,15 +48,16 @@ export async function takeSnapshot(guild, createdBy, log) {
 }
 
 export async function restoreGuild(guild, snap, log) {
-  if (snap.guildId !== guild.id) throw new Error("Yedek farklı sunucuya ait.");
-  if (busy.has(guild.id)) throw new Error("Bu sunucuda yedek işlemi sürüyor.");
+  const tr = isTr(guild);
+  if (snap.guildId !== guild.id) throw new Error(tr ? "Yedek farklı sunucuya ait." : "The snapshot belongs to a different server.");
+  if (busy.has(guild.id)) throw new Error(tr ? "Bu sunucuda yedek işlemi sürüyor." : "A backup operation is already running in this server.");
   busy.add(guild.id);
   let lease;
   try {
-  lease = await acquireLease(`structure:${guild.id}`);
+  lease = await acquireLease(`structure:${guild.id}`, tr);
   if (snap._id) {
     snap = await Snapshot.findOne({ _id: snap._id, guildId: guild.id });
-    if (!snap) throw new Error("Yedek kaydı bulunamadı; geri yükleme durduruldu.");
+    if (!snap) throw new Error(tr ? "Yedek kaydı bulunamadı; geri yükleme durduruldu." : "Snapshot record not found; restore stopped.");
   }
   await Promise.all([guild.roles.fetch(), guild.channels.fetch()]);
   const res = { roles: 0, rolesRe: 0, channels: 0, channelsRe: 0, failed: 0, errors: [] };
@@ -68,14 +72,14 @@ export async function restoreGuild(guild, snap, log) {
     if (existing) { roleMap.set(r.oldId, existing.id); res.rolesRe++; continue; }
     const created = await guild.roles.create({
       name: r.name, color: r.color, hoist: r.hoist,
-      permissions: r.permissions, mentionable: r.mentionable, reason: "Snapshot geri yükleme.",
-    }).catch((err) => failure(`Rol: ${r.name}`, err));
+      permissions: r.permissions, mentionable: r.mentionable, reason: tr ? "Snapshot geri yükleme." : "Snapshot restore.",
+    }).catch((err) => failure(`${tr ? "Rol" : "Role"}: ${r.name}`, err));
     if (created) {
       roleMap.set(r.oldId, created.id);
       res.roles++;
       const saved = await Snapshot.updateOne({ _id: snap._id, guildId: guild.id }, { $push: { restoredRoles: { oldId: r.oldId, newId: created.id } } });
-      if (!saved.matchedCount) throw new Error("Yedek kaydı kayboldu; geri yükleme durduruldu.");
-      if (typeof r.position === "number") await created.setPosition(r.position).catch((err) => failure(`Rol sırası: ${r.name}`, err));
+      if (!saved.matchedCount) throw new Error(tr ? "Yedek kaydı kayboldu; geri yükleme durduruldu." : "Snapshot record disappeared; restore stopped.");
+      if (typeof r.position === "number") await created.setPosition(r.position).catch((err) => failure(`${tr ? "Rol sırası" : "Role position"}: ${r.name}`, err));
     }
     await sleep(800); // rate-limit dostu
   }
@@ -89,9 +93,9 @@ export async function restoreGuild(guild, snap, log) {
     const parentId = c.parentOldId ? (chMap.get(c.parentOldId) ?? null) : null;
     const existing = guild.channels.cache.get(c.oldId) ?? guild.channels.cache.get(previousChannels.get(c.oldId));
     if (existing) { chMap.set(c.oldId, existing.id); res.channelsRe++; continue; }
-    if (c.parentOldId && !parentId) { failure(`Kategori bulunamadı: ${c.name}`, new Error("Üst kategori oluşturulamadı")); continue; }
+    if (c.parentOldId && !parentId) { failure(`${tr ? "Kategori bulunamadı" : "Category not found"}: ${c.name}`, new Error(tr ? "Üst kategori oluşturulamadı" : "Parent category could not be created")); continue; }
     const missingRole = (c.overwrites || []).find((o) => (o.type === 0 || snap.roles.some((r) => r.oldId === o.id)) && o.id !== guild.id && !roleMap.has(o.id) && !guild.roles.cache.has(o.id));
-    if (missingRole) { failure(`İzin rolü eksik: ${c.name}`, new Error(missingRole.id)); continue; }
+    if (missingRole) { failure(`${tr ? "İzin rolü eksik" : "Permission role missing"}: ${c.name}`, new Error(missingRole.id)); continue; }
     const overwrites = (c.overwrites || [])
       .map((o) => ({ id: roleMap.get(o.id) ?? o.id, type: o.type, allow: o.allow, deny: o.deny }));
     const created = await guild.channels.create({
@@ -99,20 +103,20 @@ export async function restoreGuild(guild, snap, log) {
       topic: c.topic, nsfw: c.nsfw, rateLimitPerUser: c.rateLimit || undefined,
       ...(c.kind === ChannelType.GuildVoice || c.kind === ChannelType.GuildStageVoice ? { userLimit: c.userLimit, bitrate: c.bitrate, rtcRegion: c.rtcRegion } : {}),
       ...(c.defaultAutoArchiveDuration ? { defaultAutoArchiveDuration: c.defaultAutoArchiveDuration } : {}),
-      permissionOverwrites: overwrites, reason: "Snapshot geri yükleme.",
-    }).catch((err) => failure(`Kanal: ${c.name}`, err));
+      permissionOverwrites: overwrites, reason: tr ? "Snapshot geri yükleme." : "Snapshot restore.",
+    }).catch((err) => failure(`${tr ? "Kanal" : "Channel"}: ${c.name}`, err));
     if (created) {
       chMap.set(c.oldId, created.id);
       res.channels++;
       const saved = await Snapshot.updateOne({ _id: snap._id, guildId: guild.id }, { $push: { restoredChannels: { oldId: c.oldId, newId: created.id } } });
-      if (!saved.matchedCount) throw new Error("Yedek kaydı kayboldu; geri yükleme durduruldu.");
+      if (!saved.matchedCount) throw new Error(tr ? "Yedek kaydı kayboldu; geri yükleme durduruldu." : "Snapshot record disappeared; restore stopped.");
       if (typeof c.position === "number") placed.push([created, c.position]);
     }
     await sleep(800);
   }
   for (const [ch, pos] of placed) {
     lease.assert();
-    await ch.setPosition(pos).catch((err) => failure(`Kanal sırası: ${ch.name}`, err));
+    await ch.setPosition(pos).catch((err) => failure(`${tr ? "Kanal sırası" : "Channel position"}: ${ch.name}`, err));
     await sleep(800);
   }
   log?.warn(`[Snapshot] ${guild.name}: geri yükleme (${res.roles + res.channels} oluşturuldu).`);

@@ -10,15 +10,21 @@ export const RAID_OPTIONS = {
   windowMs: { min: 1000, max: 60000 }, durationMs: { min: 60000, max: 3600000 },
   minAccountAgeHours: { min: 0, max: 720 },
 };
-export function policyValue(options, key, raw) {
+export function policyValue(options, key, raw, isTurkish = true) {
   const rule = Object.hasOwn(options, key) ? options[key] : null;
-  if (!rule) throw new UserInputError(`Geçerli ayarlar: ${Object.keys(options).join(", ")}`);
+  if (!rule) throw new UserInputError(isTurkish
+    ? `Geçerli ayarlar: ${Object.keys(options).join(", ")}`
+    : `Valid settings: ${Object.keys(options).join(", ")}`);
   if (rule.type === "boolean") {
-    if (!["aç", "kapat", "true", "false"].includes(raw)) throw new UserInputError("Değer aç veya kapat olmalı.");
-    return raw === "aç" || raw === "true";
+    if (!["aç", "kapat", "true", "false", "on", "off"].includes(raw)) throw new UserInputError(isTurkish
+      ? "Değer aç veya kapat olmalı."
+      : "Value must be on/off (or true/false).");
+    return ["aç", "true", "on"].includes(raw);
   }
   const value = Number(raw);
-  if (!Number.isInteger(value) || value < rule.min || value > rule.max) throw new UserInputError(`${key}: ${rule.min}–${rule.max} arasında tam sayı girin.`);
+  if (!Number.isInteger(value) || value < rule.min || value > rule.max) throw new UserInputError(isTurkish
+    ? `${key}: ${rule.min}–${rule.max} arasında tam sayı girin.`
+    : `${key}: enter an integer between ${rule.min} and ${rule.max}.`);
   return value;
 }
 export const PROFILES = {

@@ -3,7 +3,7 @@ import { EmbedBuilder, Colors, PermissionsBitField } from "discord.js";
 
 export const commandBase = {
   name: "say",
-  aliases: ["istatistik"],
+  aliases: ["istatistik", "stats"],
   description: "Sunucu istatistikleri.",
   perms: PermissionsBitField.Flags.ManageGuild,
   cooldown: 10,
@@ -29,6 +29,6 @@ export const commandBase = {
           { name: isTurkish ? "Son 24 saatte katılan" : "Joined in last 24h", value: String(guild.members.cache.filter((m) => m.joinedTimestamp > Date.now() - 86400000).size), inline: true },
           { name: isTurkish ? "Yönetici / Susturulmuş" : "Admins / Timed out", value: `${guild.members.cache.filter((m) => m.permissions.has(PermissionsBitField.Flags.Administrator)).size} / ${guild.members.cache.filter((m) => m.communicationDisabledUntilTimestamp > Date.now()).size}`, inline: true },
         ] : []),
-      ).setFooter({ text: "Çevrimiçi ve ses sayıları mevcut gateway önbelleğine dayanır." }).setTimestamp()] });
+      ).setFooter({ text: isTurkish ? "Çevrimiçi ve ses sayıları mevcut gateway önbelleğine dayanır." : "Online and voice counts are based on the current gateway cache." }).setTimestamp()] });
   },
 };

@@ -33,7 +33,7 @@ export const commandBase = {
       const snaps = await Snapshot.find({ guildId: message.guild.id }).sort({ createdAt: -1 });
       const snap = snaps[index - 1];
       if (!snap) throw new UserInputError(isTurkish ? "Yedek bulunamadı." : "Snapshot not found.");
-      if (sub === "incele" || args[2] !== "ONAY") {
+      if (sub === "incele" || !["ONAY", "CONFIRM"].includes(args[2])) {
         await Promise.all([message.guild.roles.fetch(), message.guild.channels.fetch()]);
         const plan = snapshotPlan(message.guild, snap);
         return report(message, isTurkish ? "Yedek geri yükleme önizlemesi" : "Snapshot restore preview", [

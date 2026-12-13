@@ -13,7 +13,7 @@ export const commandBase = {
     const options = args.filter((arg) => arg.startsWith("--sil="));
     const days = options.length ? Number(options[0].slice(6)) : 0;
     if (options.length > 1 || !Number.isInteger(days) || days < 0 || days > 7) throw new UserInputError(isTurkish ? "--sil değeri 0–7 arasında bir tam sayı olmalı." : "--sil value must be an integer between 0-7.");
-    const reason = reasonText(args.slice(1).filter((arg) => !arg.startsWith("--sil=")));
+    const reason = reasonText(args.slice(1).filter((arg) => !arg.startsWith("--sil=")), isTurkish ? "Sebep belirtilmedi" : "No reason provided");
 
     if (member) {
       assertTarget(message, member, "bannable");

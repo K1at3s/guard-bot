@@ -19,8 +19,9 @@ export default {
   async execute(interaction) {
     if (interaction.isChatInputCommand()) return handleSlash(interaction);
     if (!interaction.guildId || !IDS.has(interaction.customId)) return;
+    const tr = resolveLocale(interaction.locale ?? interaction.guildLocale ?? interaction.guild?.preferredLocale) === "tr";
     if (!config.owners.includes(interaction.user.id) || !interaction.memberPermissions?.has(PermissionsBitField.Flags.Administrator)) {
-      return interaction.reply({ content: "❌ Panel bot sahibi ve sunucu yöneticisi yetkisi gerektirir.", flags: MessageFlags.Ephemeral });
+      return interaction.reply({ content: tr ? "❌ Panel bot sahibi ve sunucu yöneticisi yetkisi gerektirir." : "❌ The panel requires bot owner and server administrator permissions.", flags: MessageFlags.Ephemeral });
     }
     const selection = interaction.isUserSelectMenu() || interaction.isStringSelectMenu();
     try {
@@ -30,27 +31,34 @@ export default {
       const id = interaction.customId;
       if (id === "kullanici_ekle" || id === "kullanici_kaldir") {
         const add = id === "kullanici_ekle";
-        const panel = textPanel(add ? "Güvenli listeye eklenecek kullanıcıları seçin (en fazla 10)." : "Güvenli listeden çıkarılacak kullanıcıları seçin. Ayrılan üyeler için safelist kaldır ID komutunu kullanın.")
+        const panel = textPanel(add
+          ? (tr ? "Güvenli listeye eklenecek kullanıcıları seçin (en fazla 10)." : "Select users to add to the safelist (up to 10).")
+          : (tr ? "Güvenli listeden çıkarılacak kullanıcıları seçin. Ayrılan üyeler için safelist kaldır ID komutunu kullanın." : "Select users to remove from the safelist. For members who left, use the safelist remove ID command."))
           .addActionRowComponents(new ActionRowBuilder().addComponents(new UserSelectMenuBuilder()
-            .setCustomId(add ? "userSelect" : "userRemoveFromSafeList").setMinValues(1).setMaxValues(10).setPlaceholder("Kullanıcı seçin")));
+            .setCustomId(add ? "userSelect" : "userRemoveFromSafeList").setMinValues(1).setMaxValues(10).setPlaceholder(tr ? "Kullanıcı seçin" : "Select users")));
         return interaction.editReply({ components: [panel], flags: MessageFlags.IsComponentsV2 });
       }
       if (id === "userSelect" || id === "userRemoveFromSafeList") {
         const add = id === "userSelect";
-        await updateSafelist(interaction.guildId, interaction.values, add);
-        interaction.client.logger.info("[Safelist panel] " + interaction.user.id + " • " + (add ? "ekle" : "kaldır") + " • " + interaction.values.join(", "));
-        return interaction.editReply({ components: [textPanel("✅ " + interaction.values.length + " kullanıcı için " + (add ? "ekleme" : "kaldırma") + " tamamlandı.")], flags: MessageFlags.IsComponentsV2 });
+        await updateSafelist(interaction.guildId, interaction.values, add, tr);
+        interaction.client.logger.info("[Safelist panel] " + interaction.user.id + " • " + (add ? "add" : "remove") + " • " + interaction.values.join(", "));
+        const done = tr
+          ? "✅ " + interaction.values.length + " kullanıcı için " + (add ? "ekleme" : "kaldırma") + " tamamlandı."
+          : "✅ " + (add ? "Add" : "Remove") + " completed for " + interaction.values.length + " user(s).";
+        return interaction.editReply({ components: [textPanel(done)], flags: MessageFlags.IsComponentsV2 });
       }
       if (id === "listele") {
         const items = data.safelist.slice(0, 100).map((uid) => `<@${uid}> (\`${uid}\`)`);
-        const text = "Güvenli liste • " + data.safelist.length + " kullanıcı\n" + (items.join("\n") || "Liste boş") + (data.safelist.length > 100 ? "\nDevamı: safelist liste 8" : "");
+        const text = (tr ? "Güvenli liste • " : "Safelist • ") + data.safelist.length + (tr ? " kullanıcı\n" : " user(s)\n")
+          + (items.join("\n") || (tr ? "Liste boş" : "List is empty"))
+          + (data.safelist.length > 100 ? (tr ? "\nDevamı: safelist liste 8" : "\nMore: safelist list 8") : "");
         return interaction.editReply({ components: [textPanel(text)], flags: MessageFlags.IsComponentsV2 });
       }
     } catch (err) {
       interaction.client.logger.error("[Safelist panel] " + err.message);
-      const payload = { components: [textPanel("❌ İşlem tamamlanamadı. Liste sınırını ve veritabanı bağlantısını kontrol edin.")], flags: MessageFlags.IsComponentsV2 };
+      const payload = { components: [textPanel(tr ? "❌ İşlem tamamlanamadı. Liste sınırını ve veritabanı bağlantısını kontrol edin." : "❌ Operation failed. Check the list limit and database connection.")], flags: MessageFlags.IsComponentsV2 };
       if (interaction.deferred || interaction.replied) await interaction.editReply(payload).catch(() => {});
-      else await interaction.reply({ content: "❌ İşlem tamamlanamadı.", flags: MessageFlags.Ephemeral }).catch(() => {});
+      else await interaction.reply({ content: tr ? "❌ İşlem tamamlanamadı." : "❌ Operation failed.", flags: MessageFlags.Ephemeral }).catch(() => {});
     }
   },
 };

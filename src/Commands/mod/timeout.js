@@ -12,7 +12,7 @@ export const commandBase = {
     const remove = ["kaldır", "kaldir", "kapat"].includes(args[1]);
     const ms = remove ? null : duration(args[1]);
     if (!remove && !ms) throw new UserInputError(isTurkish ? "Süre 1s–28d arasında olmalı. Örnek: 1h30m. Kaldırmak için: timeout @üye kaldır" : "Duration must be 1s–28d. Example: 1h30m. To remove: timeout @user remove");
-    const reason = reasonText(args.slice(2));
+    const reason = reasonText(args.slice(2), isTurkish ? "Sebep belirtilmedi" : "No reason provided");
     await member.timeout(ms, auditReason(message, reason));
     const id = await recordCase(message, remove ? "untimeout" : "timeout", member.id, reason, { durationMs: ms });
     return report(message, remove ? (isTurkish?"Susturma kaldırıldı":"Timeout removed") : (isTurkish?"Susturma uygulandı":"Timeout applied"), [[isTurkish?"Üye":"Member", member.user.tag], [isTurkish?"Süre":"Duration", remove ? (isTurkish?"Kaldırıldı":"Removed") : ms / 60000 + " " + (isTurkish?"dakika":"minutes")], [isTurkish?"Sebep":"Reason", reason], [isTurkish?"Kayıt":"Record", id]]);

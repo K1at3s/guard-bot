@@ -7,6 +7,11 @@ import { report, recordCase } from "../../Utils/command.js";
 
 const PUNISH_TR = { quarantine: "karantina", kick: "kick", ban: "ban" };
 const PUNISH_EN = { karantina: "quarantine", quarantine: "quarantine", kick: "kick", ban: "ban" };
+const GUARD_NAMES_EN = {
+  ban: "Ban", kick: "Kick", bot: "Bot", raid: "Raid", channel: "Channel", role: "Role",
+  emoji: "Emoji", sticker: "Sticker", webhook: "Webhook", server: "Server", message: "Message",
+  tag: "Tag", timeout: "Timeout",
+};
 const SYSTEM_ALIASES = {
   ban:"ban", yasak:"ban", kick:"kick", atma:"kick", bot:"bot", raid:"raid", baskin:"raid",
   channel:"channel", kanal:"channel", role:"role", rol:"role", emoji:"emoji", sticker:"sticker", cikartma:"sticker",
@@ -23,13 +28,15 @@ async function configLog(message, title, fields = []) {
     ).setTimestamp());
 }
 
-async function statusEmbed(guildId) {
+async function statusEmbed(guildId, isTurkish) {
   const data = await settings(guildId);
   const lines = Object.entries(GUARDS).map(([key, g]) => {
     const s = data.guards[key];
-    return `${s?.enabled ? "🟢" : "🔴"} \`${key}\` ${g.name} (ceza: ${PUNISH_TR[s?.punish] ?? s?.punish})`;
+    const name = isTurkish ? g.name : (GUARD_NAMES_EN[key] ?? key);
+    const punish = isTurkish ? (PUNISH_TR[s?.punish] ?? s?.punish) : (s?.punish ?? "—");
+    return `${s?.enabled ? "🟢" : "🔴"} \`${key}\` ${name} (${isTurkish ? "ceza" : "punish"}: ${punish})`;
   });
-  return new EmbedBuilder().setColor(Colors.Blurple).setTitle("🛡️ Guard Sistemleri")
+  return new EmbedBuilder().setColor(Colors.Blurple).setTitle(isTurkish ? "🛡️ Guard Sistemleri" : "🛡️ Guard Systems")
     .setDescription(lines.join("\n")).setTimestamp();
 }
 
@@ -40,13 +47,20 @@ export const commandBase = {
   perms: PermissionsBitField.Flags.ManageGuild,
   cooldown: 3,
   async run(client, message, args) {
-    const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? true;
+    const isTurkish = message.isTurkish ?? message.interaction?.locale?.startsWith("tr") ?? (message.guild?.preferredLocale?.startsWith("tr") ?? true);
     const [sub, a, b] = args;
     const data = await settings(message.guild.id);
     if (sub === "bilgi" || sub === "info") {
       const key = sysKey(a);
       if (!key) throw new UserInputError(isTurkish ? "Geçerli bir sistem adı girin; `.guard durum` ile görebilirsiniz." : "Enter a valid system name; use `.guard status`.");
-      return report(message, GUARDS[key].name, [["Görevli", GUARDS[key].roles.join(", ")], ["Durum", data.guards[key].enabled ? "Açık" : "Kapalı"], ["Ceza", data.guards[key].punish], ["Eşik", GUARDS[key].limit ? data.limits[GUARDS[key].limit] : "Anında / sistem politikası"], ["Log kanalı", data.logs?.[key] || "Ayarlanmamış"]]);
+      const name = isTurkish ? GUARDS[key].name : (GUARD_NAMES_EN[key] ?? key);
+      return report(message, name, [
+        [isTurkish ? "Görevli" : "Assigned to", GUARDS[key].roles.join(", ")],
+        [isTurkish ? "Durum" : "Status", data.guards[key].enabled ? (isTurkish ? "Açık" : "On") : (isTurkish ? "Kapalı" : "Off")],
+        [isTurkish ? "Ceza" : "Punishment", data.guards[key].punish],
+        [isTurkish ? "Eşik" : "Threshold", GUARDS[key].limit ? data.limits[GUARDS[key].limit] : (isTurkish ? "Anında / sistem politikası" : "Instant / system policy")],
+        [isTurkish ? "Log kanalı" : "Log channel", data.logs?.[key] || (isTurkish ? "Ayarlanmamış" : "Not set")],
+      ]);
     }
     if (sub === "profil" || sub === "profile") {
       const profile = Object.hasOwn(PROFILES, a) ? PROFILES[a] : null;
@@ -68,7 +82,7 @@ export const commandBase = {
     }
 
     if (!sub || ["liste","list","durum","status"].includes(sub)) {
-      return message.channel.send({ embeds: [await statusEmbed(message.guild.id)] });
+      return message.channel.send({ embeds: [await statusEmbed(message.guild.id, isTurkish)] });
     }
     const key = sysKey(a);
     if (!key && sub !== "limit") {
@@ -79,7 +93,8 @@ export const commandBase = {
       await Guild.updateOne({ guildId: message.guild.id }, { $set: { [`guards.${key}.enabled`]: ["aç","ac","open","enable"].includes(sub) } }, { upsert: true });
       await configLog(message, ["aç","ac","open","enable"].includes(sub) ? "🛡️ Koruma Açıldı" : "🛡️ Koruma Kapatıldı",
         [{ name: "Sistem", value: `${GUARDS[key].name} (\`${key}\`)`, inline: true }]);
-      return message.channel.send(`${["aç","ac","open","enable"].includes(sub) ? "🟢" : "🔴"} **${GUARDS[key].name}** ${["aç","ac","open","enable"].includes(sub) ? (isTurkish?"açıldı":"enabled") : (isTurkish?"kapatıldı":"disabled")}.`);
+      const guardName = isTurkish ? GUARDS[key].name : (GUARD_NAMES_EN[key] ?? key);
+      return message.channel.send(`${["aç","ac","open","enable"].includes(sub) ? "🟢" : "🔴"} **${guardName}** ${["aç","ac","open","enable"].includes(sub) ? (isTurkish?"açıldı":"enabled") : (isTurkish?"kapatıldı":"disabled")}.`);
     }
     if (sub === "ceza" || sub === "punish") {
       const mode = Object.hasOwn(PUNISH_EN, b) ? PUNISH_EN[b] : null;
@@ -89,7 +104,7 @@ export const commandBase = {
         { name: "Sistem", value: `${GUARDS[key].name} (\`${key}\`)`, inline: true },
         { name: "Yeni mod", value: `\`${mode}\``, inline: true },
       ]);
-      return message.channel.send(isTurkish ? `✅ **${GUARDS[key].name}** ceza modu: **${b}**.` : `✅ **${GUARDS[key].name}** punishment mode: **${b}**.`);
+      return message.channel.send(isTurkish ? `✅ **${GUARDS[key].name}** ceza modu: **${b}**.` : `✅ **${GUARD_NAMES_EN[key] ?? key}** punishment mode: **${b}**.`);
     }
     if (sub === "limit") {
       const field = a === "katılım" ? "joins" : a === "susturma" ? "timeout" : a;
@@ -104,6 +119,6 @@ export const commandBase = {
       ]);
       return message.channel.send(isTurkish ? `✅ Limit güncellendi: **${field}** = \`${n}\`.` : `✅ Limit updated: **${field}** = \`${n}\`.`);
     }
-    return message.channel.send({ embeds: [await statusEmbed(message.guild.id)] });
+    return message.channel.send({ embeds: [await statusEmbed(message.guild.id, isTurkish)] });
   },
 };

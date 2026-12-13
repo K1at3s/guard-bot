@@ -12,8 +12,15 @@ export const commandBase = {
     const total = await Case.countDocuments(filter);
     const pages = Math.max(1, Math.ceil(total / 8));
     const page = Number(args[1] ?? 1);
-    if (!Number.isInteger(page) || page < 1 || page > pages) throw new UserInputError("Sayfa 1–" + pages + " arasında olmalı.");
+    if (!Number.isInteger(page) || page < 1 || page > pages) throw new UserInputError(isTurkish
+      ? "Sayfa 1–" + pages + " arasında olmalı."
+      : "Page must be between 1 and " + pages + ".");
     const rows = await Case.find(filter).sort({ createdAt: -1 }).skip((page - 1) * 8).limit(8).lean();
-    return report(message, "İşlem geçmişi • " + page + "/" + pages, [["Kullanıcı / toplam", targetId + " / " + total], ["İşlemler", rows.map((r) => r.action + " • " + r.moderatorId + " • " + (r.reason ?? "—").slice(0, 60) + " • " + r._id).join("\n") || isTurkish ? "Kayıt yok" : "No records"]]);
+    const actions = rows.map((r) => r.action + " • " + r.moderatorId + " • " + (r.reason ?? "—").slice(0, 60) + " • " + r._id).join("\n")
+      || (isTurkish ? "Kayıt yok" : "No records");
+    return report(message,
+      (isTurkish ? "İşlem geçmişi • " : "Moderation history • ") + page + "/" + pages,
+      [[isTurkish ? "Kullanıcı / toplam" : "User / total", targetId + " / " + total],
+        [isTurkish ? "İşlemler" : "Actions", actions]]);
   },
 };

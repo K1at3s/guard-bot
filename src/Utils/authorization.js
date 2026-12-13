@@ -24,11 +24,16 @@ export function canRunCommand(command, member, guild, data, args = []) {
 
 // Rol, kanal bazlı yönetim yetkileri de dahil otomatik dağıtıma uygun olmalı.
 export function assertAutomationRole(guild, role, forbiddenRoleId) {
+  const tr = String(guild?.preferredLocale ?? "").toLowerCase().startsWith("tr");
   if (!role || role.id === guild.id || role.id === forbiddenRoleId || role.managed || !role.editable || role.permissions.bitfield !== 0n) {
-    throw new UserInputError("Rol yetkisiz, yönetilebilir, diğer otomasyon rolünden farklı ve botun altında olmalı.");
+    throw new UserInputError(tr
+      ? "Rol yetkisiz, yönetilebilir, diğer otomasyon rolünden farklı ve botun altında olmalı."
+      : "The role must have no permissions, be manageable, differ from the other automation role, and be below the bot.");
   }
   for (const channel of guild.channels.cache.values()) {
     const overwrite = channel.permissionOverwrites?.cache.get(role.id);
-    if (overwrite?.allow.any(DANGEROUS_PERMISSIONS)) throw new UserInputError("Rolün kanal bazında yönetim izni var; otomasyon rolü olarak kullanılamaz.");
+    if (overwrite?.allow.any(DANGEROUS_PERMISSIONS)) throw new UserInputError(tr
+      ? "Rolün kanal bazında yönetim izni var; otomasyon rolü olarak kullanılamaz."
+      : "The role has channel-level management permissions and cannot be used as an automation role.");
   }
 }
