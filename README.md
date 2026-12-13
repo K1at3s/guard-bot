@@ -131,7 +131,7 @@ Sistem anahtarları: `ban`, `kick`, `bot`, `raid`, `channel`, `role`, `emoji`, `
 
 `🎉・giriş-çıkış-log`, `💬・mesaj-log`, `✨・isim-log`, `⛔・ban-log`, `👢・kick-log`, `🔒・jail-log`, `🚫・ceza-log`, `🌐・koruma-log`, `🔒・mod-log`, `📺・kanal-log`, `🎭・rol-log`, `😊・emoji-log`, `🏷️・sticker-log`, `🪝・webhook-log`, `🌐・sunucu-log`, `🏷️・tag-log`, `🚨・raid-log`, `⏳・timeout-log`, `🤖・bot-log`, `🔗・davet-log`, `📢・ses-log`.
 
-Giriş-çıkış, isim, ses, davet, mesaj düzenleme/silme, ceza ve karantina kayıtları ayrıntılı alanlarla (ID, hesap yaşı, roller, yetkili, eski/yeni değer) gönderilir. Guard korumaları kapalıyken kanal/rol/emoji/sticker/sunucu/webhook değişiklikleri de genel log olarak düşer. AutoMod, planlı etkinlik ve sahne olayları da loglanır. `seviye` ve `talep` sistemleri botta bulunmadığı için bu iki kanal oluşturulmaz.
+Giriş-çıkış, isim, ses, davet, mesaj düzenleme/silme, ceza ve karantina kayıtları ayrıntılı alanlarla (ID, hesap yaşı, roller, yetkili, eski/yeni değer) gönderilir. Guard korumaları kapalıyken kanal/rol/emoji/sticker/sunucu/webhook değişiklikleri de genel log olarak düşer. AutoMod, planlı etkinlik ve sahne olayları da loglanır. `seviye` ve `talep` sistemleri botta bulunmadığı için bu iki kanal oluşturulmaz. Kanal ve kategori adları sunucunun tercih ettiği dile göre seçilir: Türkçe `📋・loglar`, İngilizce `📋・logs`.
 
 | Mesaj politikası | Varsayılan / aralık |
 | --- | --- |
@@ -316,7 +316,7 @@ System keys: `ban`, `kick`, `bot`, `raid`, `channel`, `role`, `emoji`, `sticker`
 
 `🎉・giriş-çıkış-log`, `💬・mesaj-log`, `✨・isim-log`, `⛔・ban-log`, `👢・kick-log`, `🔒・jail-log`, `🚫・ceza-log`, `🌐・koruma-log`, `🔒・mod-log`, `📺・kanal-log`, `🎭・rol-log`, `😊・emoji-log`, `🏷️・sticker-log`, `🪝・webhook-log`, `🌐・sunucu-log`, `🏷️・tag-log`, `🚨・raid-log`, `⏳・timeout-log`, `🤖・bot-log`, `🔗・davet-log`, `📢・ses-log`.
 
-Join/leave, name, voice, invite, message edit/delete, punishment, and quarantine entries include detailed fields (ID, account age, roles, executor, before/after values). While guards are disabled, channel/role/emoji/sticker/server/webhook changes are still logged. AutoMod, scheduled events, and stage events are logged too. Level and ticket systems do not exist in this bot, so those two channels are not created.
+Join/leave, name, voice, invite, message edit/delete, punishment, and quarantine entries include detailed fields (ID, account age, roles, executor, before/after values). While guards are disabled, channel/role/emoji/sticker/server/webhook changes are still logged. AutoMod, scheduled events, and stage events are logged too. Level and ticket systems do not exist in this bot, so those two channels are not created. Channel and category names follow the guild's preferred locale: Turkish `📋・loglar`, English `📋・logs`.
 
 | Message policy | Default / range |
 | --- | --- |

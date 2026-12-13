@@ -11,6 +11,7 @@
 ### Changed
 - **Presence:** Tüm botların aktivitesi `Playing PİST ❤️` olarak güncellendi.
 - **Log başlıkları:** Mevcut guard loglarına kategori emojileri ve yetkili/hedef ID'leri eklendi; moderasyon kayıtları işlem türüne göre emoji ve ayrıntı alanı gösterir.
+- **Lokalizasyon:** `setup` log kategori/kanal adları, kurulum logu ve `ayarlar` görünümü sunucu diline göre Türkçe/İngilizce üretilir. `snapshot` ve `komut-kanal` yanıtları da iki dilli hale getirildi; `komut-kanal` alt komut eşlemesi düzeltildi.
 - **Intentler:** `GuildVoiceStates`, `GuildScheduledEvents`, `AutoModerationConfiguration`, `AutoModerationExecution` eklendi.
 
 ## 2026-11-27

@@ -8,17 +8,22 @@ import { snowflake, duration, recordCase, report } from "../../Utils/command.js"
 const dot = (v) => v ? "🟢" : "🔴";
 const ch = (id) => id ? `<#${id}>` : "`—`";
 const rl = (id) => id ? `<@&${id}>` : "`—`";
-const fmtMs = (ms) => {
+const GUARD_NAMES_EN = {
+  ban: "Ban", kick: "Kick", bot: "Bot", raid: "Raid", channel: "Channel", role: "Role",
+  emoji: "Emoji", sticker: "Sticker", webhook: "Webhook", server: "Server", message: "Message",
+  tag: "Tag", timeout: "Timeout",
+};
+const fmtMs = (ms, isTurkish = true) => {
   const total = Math.max(0, Math.floor(Number(ms) / 1000));
   const d = Math.floor(total / 86400);
   const h = Math.floor((total % 86400) / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
   const parts = [];
-  if (d) parts.push(`${d}g`);
-  if (h) parts.push(`${h}sa`);
-  if (m) parts.push(`${m}dk`);
-  if (s || !parts.length) parts.push(`${s}sn`);
+  if (d) parts.push(`${d}${isTurkish ? "g" : "d"}`);
+  if (h) parts.push(`${h}${isTurkish ? "sa" : "h"}`);
+  if (m) parts.push(`${m}${isTurkish ? "dk" : "m"}`);
+  if (s || !parts.length) parts.push(`${s}${isTurkish ? "sn" : "s"}`);
   return parts.join(" ");
 };
 
@@ -63,21 +68,21 @@ export const commandBase = {
             `${isTurkish ? "Davet linkleri" : "Invite links"}: ${m.invites ? (isTurkish?"🟢 Açık":"🟢 On") : (isTurkish?"🔴 Kapalı":"🔴 Off")}`,
             `${isTurkish ? "Scam linkleri" : "Scam links"}: ${m.scam ? (isTurkish?"🟢 Açık":"🟢 On") : (isTurkish?"🔴 Kapalı":"🔴 Off")}`,
             `${isTurkish ? "Mention limiti" : "Mention limit"}: \`${m.mentions ?? "—"}\``,
-            `${isTurkish ? "Flood" : "Flood"}: \`${m.flood ?? "—"}\` ${isTurkish?"mesaj":"messages"} / \`${fmtMs(m.floodWindowMs ?? 0)}\``,
+            `${isTurkish ? "Flood" : "Flood"}: \`${m.flood ?? "—"}\` ${isTurkish?"mesaj":"messages"} / \`${fmtMs(m.floodWindowMs ?? 0, isTurkish)}\``,
             `${isTurkish ? "Tekrar" : "Duplicates"}: \`${m.duplicates ?? "—"}\``,
             `${isTurkish ? "Emoji limiti" : "Emoji limit"}: \`${m.emojis ?? "—"}\``,
             `${isTurkish ? "Büyük harf" : "Caps"}: \`%${m.capsPercent ?? "—"}\` (${isTurkish?"min":"min"} ${m.capsMinLength ?? "—"} ${isTurkish?"karakter":"chars"})`,
-            `${isTurkish ? "Mesaj timeout" : "Message timeout"}: \`${fmtMs(m.timeoutMs ?? 0)}\``,
+            `${isTurkish ? "Mesaj timeout" : "Message timeout"}: \`${fmtMs(m.timeoutMs ?? 0, isTurkish)}\``,
             `${isTurkish ? "İstisna kanallar" : "Ignored channels"}: ${ignored}`,
           ].join("\n")],
           [isTurkish ? "Raid" : "Raid", [
-            `${isTurkish ? "Katılım penceresi" : "Join window"}: \`${fmtMs(r.windowMs ?? 0)}\``,
-            `${isTurkish ? "Raid süresi" : "Raid duration"}: \`${fmtMs(r.durationMs ?? 0)}\``,
+            `${isTurkish ? "Katılım penceresi" : "Join window"}: \`${fmtMs(r.windowMs ?? 0, isTurkish)}\``,
+            `${isTurkish ? "Raid süresi" : "Raid duration"}: \`${fmtMs(r.durationMs ?? 0, isTurkish)}\``,
             `${isTurkish ? "Min. hesap yaşı" : "Min account age"}: \`${r.minAccountAgeHours ?? 0}\` ${isTurkish?"saat":"hours"}${(r.minAccountAgeHours ?? 0) === 0 ? (isTurkish?" (Kapalı)":" (Off)") : ""}`,
           ].join("\n")],
           [isTurkish ? "Uyarı" : "Warning", [
             `${isTurkish ? "Eşik" : "Threshold"}: \`${w.threshold ?? "—"}\` ${isTurkish?"uyarı":"warnings"}`,
-            `${isTurkish ? "Timeout süresi" : "Timeout duration"}: \`${fmtMs(w.timeoutMs ?? 0)}\``,
+            `${isTurkish ? "Timeout süresi" : "Timeout duration"}: \`${fmtMs(w.timeoutMs ?? 0, isTurkish)}\``,
           ].join("\n")],
         ]);
       } else throw new UserInputError(isTurkish ? "Kullanım: ayarlar [log|mesaj|raid|uyarı|politikalar]. Ayrıntı: yardım settings" : "Usage: settings [log|message|raid|warning|policies]. Details: help settings");
@@ -86,20 +91,23 @@ export const commandBase = {
       return message.reply((isTurkish ? "✅ Ayarlar güncellendi: " : "✅ Settings updated: ") + Object.entries(set).map(([k, v]) => `${k} = ${v}`).join(", "));
     }
     const g = (k) => data?.guards?.[k];
+    const guardName = (key, def) => isTurkish ? def.name : (GUARD_NAMES_EN[key] ?? def.name);
     const fields = Object.entries(GUARDS).map(([key, def]) => ({
-      name: `${dot(g(key)?.enabled)} ${def.name}`,
-      value: key === "tag" ? `Rol: ${rl(data?.tagRole)}` : `${ch(data?.logs?.[key])} · ${g(key)?.punish ?? "—"}`,
+      name: `${dot(g(key)?.enabled)} ${guardName(key, def)}`,
+      value: key === "tag"
+        ? `${isTurkish ? "Rol" : "Role"}: ${rl(data?.tagRole)}`
+        : `${ch(data?.logs?.[key])} · ${g(key)?.punish ?? "—"}`,
       inline: true,
     }));
     const extraLogs = ["member", "name", "voice", "invite", "jail", "punish", "guard"]
       .map((key) => `\`${key}\`: ${ch(data?.logs?.[key])}`).join("\n");
     fields.push(
-      { name: "🧾 Ek loglar", value: extraLogs || "`—`" },
-      { name: "🎖️ Karantina", value: `${rl(data?.quarantineRole)}`, inline: true },
-      { name: "📋 Safelist", value: `\`${data?.safelist?.length ?? 0}\` kişi`, inline: true },
-      { name: "🔒 Kilit", value: `\`${(data?.disabledChannels?.length ?? 0) + (data?.commandChannels?.length ?? 0)}\` kanal`, inline: true },
-      { name: "Eşikler", value: `Ban ${data.limits.ban} • Kick ${data.limits.kick} • Katılım ${data.limits.joins} • Susturma ${data.limits.timeout}` },
-      { name: "Politikalar", value: "Ayrıntı: ayarlar politikalar • Değiştirme: yardım settings" },
+      { name: isTurkish ? "🧾 Ek loglar" : "🧾 Extra logs", value: extraLogs || "`—`" },
+      { name: isTurkish ? "🎖️ Karantina" : "🎖️ Quarantine", value: `${rl(data?.quarantineRole)}`, inline: true },
+      { name: "📋 Safelist", value: isTurkish ? `\`${data?.safelist?.length ?? 0}\` kişi` : `\`${data?.safelist?.length ?? 0}\` user(s)`, inline: true },
+      { name: isTurkish ? "🔒 Kilit" : "🔒 Lock", value: isTurkish ? `\`${(data?.disabledChannels?.length ?? 0) + (data?.commandChannels?.length ?? 0)}\` kanal` : `\`${(data?.disabledChannels?.length ?? 0) + (data?.commandChannels?.length ?? 0)}\` channel(s)`, inline: true },
+      { name: isTurkish ? "Eşikler" : "Thresholds", value: `Ban ${data.limits.ban} • Kick ${data.limits.kick} • ${isTurkish ? "Katılım" : "Joins"} ${data.limits.joins} • ${isTurkish ? "Susturma" : "Timeout"} ${data.limits.timeout}` },
+      { name: isTurkish ? "Politikalar" : "Policies", value: isTurkish ? "Ayrıntı: ayarlar politikalar • Değiştirme: yardım settings" : "Details: settings policies • Change: help settings" },
     );
     return message.channel.send({ embeds: [new EmbedBuilder().setColor(Colors.Blurple)
       .setTitle(`⚙️ ${message.guild.name}`).addFields(fields).setTimestamp()] });
