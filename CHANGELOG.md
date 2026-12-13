@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-13
+
+### Added
+- **Emojili log kanalları:** `setup` artık `📋・loglar` kategorisinde `🎉・giriş-çıkış-log`, `💬・mesaj-log`, `✨・isim-log`, `⛔・ban-log`, `👢・kick-log`, `🔒・jail-log`, `🚫・ceza-log`, `🌐・koruma-log`, `🔒・mod-log`, `📺・kanal-log`, `🎭・rol-log`, `😊・emoji-log`, `🏷️・sticker-log`, `🪝・webhook-log`, `🌐・sunucu-log`, `🏷️・tag-log`, `🚨・raid-log`, `⏳・timeout-log`, `🤖・bot-log`, `🔗・davet-log`, `📢・ses-log` kanallarını oluşturur ve mevcut kanalları yeniden adlandırır.
+- **Genel olay logları:** Üye katılma/ayrılma, takma ad/kullanıcı adı, rol değişimi, susturma, ses kanalı hareketleri, davet oluşturma/silme/kullanımı, mesaj silme/düzenleme/toplu silme, kanal/thread, rol, emoji/sticker, sunucu, webhook/entegrasyon, AutoMod, planlı etkinlik ve sahne olayları için ayrıntılı Türkçe embed kayıtları eklendi.
+- **Guard ceza ve karantina logları:** Otomatik ban/kick/karantina cezaları `ceza-log` ve `jail-log` kanallarına; guard açma/kapatma, profil, limit, ceza modu ve panik değişiklikleri `koruma-log` kanalına yazılır.
+- **Log komutları:** `ayarlar log` yeni `member`, `name`, `voice`, `invite`, `jail`, `punish`, `guard` anahtarlarını kabul eder; slash seçenekleri güncellendi.
+
+### Changed
+- **Presence:** Tüm botların aktivitesi `Playing PİST ❤️` olarak güncellendi.
+- **Log başlıkları:** Mevcut guard loglarına kategori emojileri ve yetkili/hedef ID'leri eklendi; moderasyon kayıtları işlem türüne göre emoji ve ayrıntı alanı gösterir.
+- **Intentler:** `GuildVoiceStates`, `GuildScheduledEvents`, `AutoModerationConfiguration`, `AutoModerationExecution` eklendi.
+
 ## 2026-11-27
 
 ### Added
@@ -13,7 +26,7 @@
 
 ### Changed
 - **README:** Detaylı komut kullanımı eklendi; README Türkçe + İngilizce bilingual yapıya çevrildi.
-- **Presence:** Bot durumu `idle`, aktivite `Playing GIF STORY ❤️` olarak güncellendi.
+- **Presence:** Bot durumu `idle`, aktivite `Playing PİST ❤️` olarak güncellendi.
 - **Ayarlar politikaları çıktısı:** `ayarlar politikalar` ham JSON yerine okunabilir etiketli çıktı gösterir.
 - **Safelist listeleme:** Listele butonu ve `safelist liste` çıktısı `<@id> (\`id\`)` biçiminde gösterilir.
 - **Slash kayıt:** `ready` olayında global slash komutları `PUT Routes.applicationCommands` ile kaydedilir; eski duplicate komutlar değiştirilir.

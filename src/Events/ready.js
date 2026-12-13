@@ -2,6 +2,7 @@ import { Events } from "discord.js";
 import config from "../Base/config.js";
 import Guild from "../Database/schemas/Guild.js";
 import { registerSlashCommands } from "../Utils/slash.js";
+import { primeAll } from "../Utils/inviteTracker.js";
 
 export default {
   name: Events.ClientReady,
@@ -18,6 +19,7 @@ export default {
       }
     };
     await heartbeat();
+    primeAll(client).catch((err) => client.logger.error(`[Davet önbelleği] ${err.message}`));
     const timer = setInterval(() => heartbeat().catch((err) => client.logger.error(`[Durum sinyali] ${err.message}`)), 60000);
     timer.unref();
     registerSlashCommands(client).catch((err) => client.logger.error(`[Slash] kayıt başarısız: ${err.message}`));

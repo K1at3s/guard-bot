@@ -14,11 +14,15 @@ const client = new Client({
     GatewayIntentBits.GuildInvites,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildPresences,
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildScheduledEvents,
+    GatewayIntentBits.AutoModerationConfiguration,
+    GatewayIntentBits.AutoModerationExecution,
     GatewayIntentBits.MessageContent,
   ],
   partials: [Partials.GuildMember, Partials.User, Partials.Channel, Partials.Message],
   presence: {
-    activities: [{ name: "GIF STORY ❤️", type: ActivityType.Playing }],
+    activities: [{ name: "PİST ❤️", type: ActivityType.Playing }],
     status: "idle",
   },
 });

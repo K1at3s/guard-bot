@@ -9,6 +9,12 @@ import { redactSecrets } from "./secrets.js";
 export const FRESH_MS = 10000; // audit kaydı en fazla 10 sn eski olabilir
 
 // Sistem kayıtları: key -> görünen ad + görevli bot + varsayılan ceza
+export const LOG_KEYS = new Set([
+  "ban", "kick", "bot", "channel", "role", "emoji", "sticker", "webhook", "server",
+  "tag", "raid", "mod", "message", "timeout", "member", "name", "voice", "invite",
+  "jail", "punish", "guard",
+]);
+
 export const GUARDS = {
   ban: { name: "Ban Koruma", roles: ["guard1"], punish: "quarantine", limit: "ban" },
   kick: { name: "Kick Koruma", roles: ["guard1"], punish: "quarantine", limit: "kick" },
@@ -85,6 +91,26 @@ export async function attempt(guild, label, operation) {
   catch (err) { guild.client.logger.error(`[${label}] ${err.message}`); return `Başarısız (${err.code || "API hatası"})`; }
 }
 
+const PUNISH_LABELS = { ban: "🚫 Ban", kick: "👢 Kick", quarantine: "⛔ Karantina" };
+
+async function logPunishment(guild, member, mode, reason) {
+  const fields = [
+    { name: "Kişi", value: `${member.user.tag} (\`${member.id}\`)`, inline: true },
+    { name: "Tür", value: PUNISH_LABELS[mode] ?? mode, inline: true },
+    { name: "Sebep", value: String(reason ?? "—").slice(0, 1024) },
+    { name: "Uygulayan", value: "Guard (otomatik)", inline: true },
+  ];
+  await sendLog(guild, "punish", new EmbedBuilder()
+    .setColor(mode === "ban" ? Colors.Red : mode === "kick" ? Colors.Orange : Colors.Yellow)
+    .setTitle("🚨 Guard Cezası").setDescription("Guard sistemi otomatik ceza uyguladı.")
+    .addFields(...fields).setTimestamp());
+  if (mode === "quarantine") {
+    await sendLog(guild, "jail", new EmbedBuilder().setColor(Colors.Yellow)
+      .setTitle("⛔ Karantina Uygulandı").setDescription(`**${member.user.tag}** karantinaya alındı.`)
+      .addFields(...fields).setTimestamp());
+  }
+}
+
 // Ceza merdiveni: quarantine (rolleri al + karantina rolü) | kick | ban
 // BAŞARI DOĞRULAMALI — hiyerarşi yetmezse "hata" döner, loglar yalan söylemez.
 export async function punish(guild, executorId, mode, reason) {
@@ -101,12 +127,14 @@ export async function punish(guild, executorId, mode, reason) {
       const banned = await guild.bans.fetch(executorId).then(() => true).catch(() => false);
       if (!banned) { log.error(`[Ceza] ban doğrulanamadı: ${member.user.tag}`); return "hata"; }
       log.warn(`[Ceza] ${member.user.tag} BANLANDI (${reason})`);
+      await logPunishment(guild, member, "ban", reason);
       return "ban";
     }
     if (mode === "kick") {
       if (!member.kickable) return "hata";
       await member.kick(reason);
       log.warn(`[Ceza] ${member.user.tag} ATILDI (${reason})`);
+      await logPunishment(guild, member, "kick", reason);
       return "kick";
     }
     if (mode !== "quarantine" || !member.manageable) return "hata";
@@ -124,6 +152,7 @@ export async function punish(guild, executorId, mode, reason) {
       return "hata";
     }
     log.warn(`[Ceza] ${member.user.tag} yetki rolleri alındı${quarantine ? ", karantina rolü verildi" : "; karantina rolü ayarlanmamış"} (${reason})`);
+    await logPunishment(guild, member, "quarantine", reason);
     return "quarantine";
   } catch (err) {
     log.error(`[Ceza] başarısız ${executorId}: ${err.message}`);

@@ -43,6 +43,8 @@ const GuildSchema = new mongoose.Schema({
     ban: String, kick: String, bot: String, channel: String, role: String,
     emoji: String, sticker: String, webhook: String, server: String,
     tag: String, raid: String, mod: String, message: String, timeout: String,
+    member: String, name: String, voice: String, invite: String,
+    jail: String, punish: String, guard: String,
   },
   guards: {
     ban: { type: GuardState, default: () => ({}) },

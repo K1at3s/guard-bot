@@ -11,7 +11,7 @@ export default {
       if (!data.guards.server.enabled || !claimAudit(guild.id, a, "server-prune")) return;
       if (isExempt(guild, a.executor.id, data)) return logExempt(guild, "server", a.executor.tag, "üye budaması başlattı");
       const result = await punish(guild, a.executor.id, data.guards.server.punish, "İzinsiz üye budama");
-      return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("Üye Budama Koruma")
+      return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("✂️ Üye Budama Koruması")
         .setDescription(a.executor.tag + " üye budaması başlattı. Atılan üyeler otomatik geri getirilemez.").addFields({ name: "Ceza", value: result }).setTimestamp());
     }
     if (a?.code && a.guild) {
@@ -25,7 +25,7 @@ export default {
       if (hit(guild.id + ":invite:" + entry.executor.id, 60000) < 5) return;
       const result = await punish(guild, entry.executor.id, data.guards.server.punish, "Davet işlem limiti aşıldı");
       const recovery = type === AuditLogEvent.InviteCreate ? await attempt(guild, "Davet silme", () => a.delete("Guard: davet limiti")) : "Silinen davet geri oluşturulamaz";
-      return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("Davet Koruma").setDescription(entry.executor.tag)
+      return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("🔗 Davet Koruması").setDescription(entry.executor.tag + " (`" + entry.executor.id + "`)")
         .addFields({ name: "Ceza", value: result }, { name: "Müdahale", value: recovery }).setTimestamp());
     }
     if (!a?.id || !b?.id) return;
@@ -52,7 +52,7 @@ export default {
     if (changed.includes("icon")) patch.icon = a.iconURL({ extension: a.icon?.startsWith("a_") ? "gif" : "png", size: 1024 });
     if (changed.includes("banner")) patch.banner = a.bannerURL({ extension: a.banner?.startsWith("a_") ? "gif" : "png", size: 1024 });
     const recovery = Object.keys(patch).length ? await attempt(guild, "Sunucu geri alma", () => guild.edit({ ...patch, reason: "Guard: sunucu ayarları geri alındı" })) : "Geri alınabilecek standart ayar yok";
-    return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("Sunucu Koruma").setDescription(entry.executor.tag)
+    return sendLog(guild, "server", new EmbedBuilder().setColor(Colors.Red).setTitle("🌐 Sunucu Koruması").setDescription(entry.executor.tag + " (`" + entry.executor.id + "`)")
       .addFields({ name: "Değişen ayarlar", value: changed.join(", ") }, { name: "Ceza", value: result }, { name: "Geri alma", value: recovery },
         ...(changed.includes("vanityURLCode") ? [{ name: "Özel davet", value: "Özel davet adresi otomatik geri alınmadı; sunucu sahibi kontrol etmeli." }] : [])).setTimestamp());
   },

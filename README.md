@@ -118,12 +118,20 @@ Sistem anahtarları: `ban`, `kick`, `bot`, `raid`, `channel`, `role`, `emoji`, `
 - `.guard ceza role karantina` / `kick` / `ban`.
 - `.guard limit ban 3`; türler: `ban`, `kick`, `katılım`, `susturma`; aralık 1–100.
 - `.guard profil dengeli` veya `.guard profil sıkı`: ban/kick/katılım/timeout ve bazı mesaj eşiklerini değiştirir; korumaları açıp kapatmaz.
-- `.ayarlar log role #rol-logu`.
+- `.ayarlar log role #🎭・rol-log`.
 - `.ayarlar politikalar`: mevcut politikaları gösterir.
 - `.ayarlar mesaj flood 5`, `.ayarlar mesaj invites kapat`.
 - `.ayarlar mesaj hariç-ekle #kanal`, `.ayarlar mesaj hariç-kaldır #kanal`. Token taraması istisna kanallarında devam eder.
 - `.ayarlar raid minAccountAgeHours 24`, `.ayarlar raid durationMs 300000`.
 - `.ayarlar uyarı 3 30m`.
+
+### Log kanalları
+
+`.setup kur` / `.setup onar` şu emojili kanalları `📋・loglar` kategorisinde oluşturur:
+
+`🎉・giriş-çıkış-log`, `💬・mesaj-log`, `✨・isim-log`, `⛔・ban-log`, `👢・kick-log`, `🔒・jail-log`, `🚫・ceza-log`, `🌐・koruma-log`, `🔒・mod-log`, `📺・kanal-log`, `🎭・rol-log`, `😊・emoji-log`, `🏷️・sticker-log`, `🪝・webhook-log`, `🌐・sunucu-log`, `🏷️・tag-log`, `🚨・raid-log`, `⏳・timeout-log`, `🤖・bot-log`, `🔗・davet-log`, `📢・ses-log`.
+
+Giriş-çıkış, isim, ses, davet, mesaj düzenleme/silme, ceza ve karantina kayıtları ayrıntılı alanlarla (ID, hesap yaşı, roller, yetkili, eski/yeni değer) gönderilir. Guard korumaları kapalıyken kanal/rol/emoji/sticker/sunucu/webhook değişiklikleri de genel log olarak düşer. AutoMod, planlı etkinlik ve sahne olayları da loglanır. `seviye` ve `talep` sistemleri botta bulunmadığı için bu iki kanal oluşturulmaz.
 
 | Mesaj politikası | Varsayılan / aralık |
 | --- | --- |
@@ -295,12 +303,20 @@ System keys: `ban`, `kick`, `bot`, `raid`, `channel`, `role`, `emoji`, `sticker`
 - `.guard punish role quarantine` / `kick` / `ban`.
 - `.guard limit ban 3`; types: `ban`, `kick`, `joins`, `timeout`; range 1–100.
 - `.guard profile balanced` or `.guard profile strict`: changes limits and some message thresholds; does not toggle guards on/off.
-- `.settings log role #role-log`.
+- `.settings log role #🎭・rol-log`.
 - `.settings policies`: shows current policies.
 - `.settings message flood 5`, `.settings message invites off`.
 - `.settings message exclude-add #channel`, `.settings message exclude-remove #channel`. Token scanning continues in excluded channels.
 - `.settings raid minAccountAgeHours 24`, `.settings raid durationMs 300000`.
 - `.settings warning 3 30m`.
+
+### Log channels
+
+`.setup install` / `.setup repair` creates these emoji channels under `📋・loglar`:
+
+`🎉・giriş-çıkış-log`, `💬・mesaj-log`, `✨・isim-log`, `⛔・ban-log`, `👢・kick-log`, `🔒・jail-log`, `🚫・ceza-log`, `🌐・koruma-log`, `🔒・mod-log`, `📺・kanal-log`, `🎭・rol-log`, `😊・emoji-log`, `🏷️・sticker-log`, `🪝・webhook-log`, `🌐・sunucu-log`, `🏷️・tag-log`, `🚨・raid-log`, `⏳・timeout-log`, `🤖・bot-log`, `🔗・davet-log`, `📢・ses-log`.
+
+Join/leave, name, voice, invite, message edit/delete, punishment, and quarantine entries include detailed fields (ID, account age, roles, executor, before/after values). While guards are disabled, channel/role/emoji/sticker/server/webhook changes are still logged. AutoMod, scheduled events, and stage events are logged too. Level and ticket systems do not exist in this bot, so those two channels are not created.
 
 | Message policy | Default / range |
 | --- | --- |

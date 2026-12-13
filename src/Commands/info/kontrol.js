@@ -24,7 +24,7 @@ export const commandBase = {
       }
     }
     return message.channel.send({ embeds: [new EmbedBuilder().setColor(missing.length || problems.length ? Colors.Yellow : Colors.Green)
-      .setTitle("Guard Bot • Güvenlik kontrolü").addFields(
+      .setTitle("🛡️ Guard Bot • Güvenlik kontrolü").addFields(
         { name: "Görev / veritabanı", value: `${client.role} / ${mongoose.connection.readyState === 1 ? "Bağlı" : "Bağlı değil"}` },
         { name: "Eksik bot yetkileri", value: missing.join(", ") || "Eksik yok" },
         { name: "Log sorunu olan korumalar", value: problems.join(", ") || "Sorun yok" },

@@ -21,7 +21,7 @@ export default {
       else if (newEmoji) await newEmoji.edit({ name: oldEmoji.name, roles: [...oldEmoji.roles.cache.keys()], reason: "Guard: emoji geri alma" });
       else await emoji.delete("Guard: izinsiz emoji");
     });
-    return sendLog(guild, "emoji", new EmbedBuilder().setColor(Colors.Red).setTitle("Emoji Koruma").setDescription(entry.executor.tag + " • " + emoji.name)
+    return sendLog(guild, "emoji", new EmbedBuilder().setColor(Colors.Red).setTitle("😊 Emoji Koruma").setDescription(entry.executor.tag + " (`" + entry.executor.id + "`) • " + emoji.name)
       .addFields({ name: "Ceza", value: result }, { name: "Geri alma", value: recovery }).setTimestamp());
   },
 };

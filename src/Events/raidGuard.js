@@ -23,7 +23,7 @@ export default {
       }
       if (policy?.minAccountAgeHours > 0 && Date.now() - member.user.createdTimestamp < policy.minAccountAgeHours * 3600000) {
         await member.kick("Guard: hesap yaşı raid politikasının altında");
-        await sendLog(guild, "raid", new EmbedBuilder().setColor(Colors.Yellow).setTitle("Yeni Hesap Koruma")
+        await sendLog(guild, "raid", new EmbedBuilder().setColor(Colors.Yellow).setTitle("🆕 Yeni Hesap Koruması")
           .setDescription(`${member.user.tag} • Hesap yaşı ${policy.minAccountAgeHours} saat eşiğinin altında; atıldı.`).setTimestamp());
         return;
       }

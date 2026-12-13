@@ -6,9 +6,10 @@ const GUARD_SYSTEMS = [["ban","Ban"],["kick","Kick"],["bot","Bot"],["raid","Raid
 const PUNISH = [["quarantine","Karantina"],["kick","Kick"],["ban","Ban"]];
 const LIMIT_TYPES = [["ban","Ban"],["kick","Kick"],["joins","Katılım"],["timeout","Susturma"]];
 const PROFILES = [["dengeli","Dengeli"],["sıkı","Sıkı"]];
-const LOG_SYSTEMS = [...GUARD_SYSTEMS, ["mod","Mod"]];
+const LOG_SYSTEMS = [...GUARD_SYSTEMS, ["mod","Mod"], ["member","Member"], ["name","Name"],
+  ["voice","Voice"], ["invite","Invite"], ["jail","Jail"], ["punish","Punishment"], ["guard","Guard"]];
 
-const CHOICE_TR = {Ban:"Yasak",Kick:"Atma",Bot:"Bot",Raid:"Raid",Kanal:"Kanal",Rol:"Rol",Emoji:"Emoji",Sticker:"Çıkartma",Webhook:"Webhook",Sunucu:"Sunucu",Mesaj:"Mesaj",Tag:"Etiket",Timeout:"Zaman aşımı","Karantina":"Karantina","Katılım":"Katılım","Susturma":"Susturma","Dengeli":"Dengeli","Sıkı":"Sıkı","Tümü":"Tümü","Mod":"Mod","Detay":"Detay"};
+const CHOICE_TR = {Ban:"Yasak",Kick:"Atma",Bot:"Bot",Raid:"Raid",Kanal:"Kanal",Rol:"Rol",Emoji:"Emoji",Sticker:"Çıkartma",Webhook:"Webhook",Sunucu:"Sunucu",Mesaj:"Mesaj",Tag:"Etiket",Timeout:"Zaman aşımı","Karantina":"Karantina","Katılım":"Katılım","Susturma":"Susturma","Dengeli":"Dengeli","Sıkı":"Sıkı","Tümü":"Tümü","Mod":"Mod","Detay":"Detay",Member:"Giriş-Çıkış",Name:"İsim",Voice:"Ses",Invite:"Davet",Jail:"Karantina",Punishment:"Ceza",Guard:"Koruma"};
 const choices = (arr) => (o) => o.addChoices(...arr.map(([value, name]) => {
   const tr = CHOICE_TR[name] ?? name;
   const en = name;

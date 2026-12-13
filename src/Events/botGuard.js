@@ -12,8 +12,8 @@ export default {
     if (entry && !claimAudit(guild.id, entry, "bot")) return;
     const removed = await attempt(guild, "İzinsiz bot çıkarma", () => member.kick("Guard: izinsiz bot ekleme"));
     const result = entry?.executor ? await punish(guild, entry.executor.id, data.guards.bot.punish, "İzinsiz bot ekledi") : "Ekleyen audit kaydında bulunamadı";
-    return sendLog(guild, "bot", new EmbedBuilder().setColor(Colors.Red).setTitle("Bot Koruma")
-      .addFields({ name: "Bot", value: member.user.tag + " • " + member.id }, { name: "Ekleyen", value: entry?.executor?.tag || "Bilinmiyor" },
+    return sendLog(guild, "bot", new EmbedBuilder().setColor(Colors.Red).setTitle("🤖 Bot Koruma")
+      .addFields({ name: "Bot", value: member.user.tag + " (`" + member.id + "`)" }, { name: "Ekleyen", value: entry?.executor ? entry.executor.tag + " (`" + entry.executor.id + "`)" : "Bilinmiyor" },
         { name: "Bot çıkarma", value: removed }, { name: "Ceza", value: result }).setTimestamp());
   },
 };

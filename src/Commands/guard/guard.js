@@ -1,7 +1,7 @@
 import { UserInputError } from "../../Utils/errors.js";
 import { PermissionsBitField, EmbedBuilder, Colors } from "discord.js";
 import Guild from "../../Database/schemas/Guild.js";
-import { GUARDS, settings } from "../../Utils/guard.js";
+import { GUARDS, sendLog, settings } from "../../Utils/guard.js";
 import { PROFILES } from "../../Utils/policy.js";
 import { report, recordCase } from "../../Utils/command.js";
 
@@ -13,6 +13,15 @@ const SYSTEM_ALIASES = {
   webhook:"webhook", server:"server", sunucu:"server", message:"message", mesaj:"message", tag:"tag", etiket:"tag", timeout:"timeout", susturma:"timeout"
 };
 const sysKey = (v) => SYSTEM_ALIASES[String(v ?? "").toLowerCase()] ?? (Object.hasOwn(GUARDS, v) ? v : null);
+
+async function configLog(message, title, fields = []) {
+  return sendLog(message.guild, "guard", new EmbedBuilder().setColor(Colors.Blurple)
+    .setTitle(title)
+    .addFields(
+      { name: "Yetkili", value: `${message.author.tag} (\`${message.author.id}\`)`, inline: true },
+      ...fields,
+    ).setTimestamp());
+}
 
 async function statusEmbed(guildId) {
   const data = await settings(guildId);
@@ -46,12 +55,15 @@ export const commandBase = {
       for (const [group, values] of Object.entries(profile)) for (const [key, value] of Object.entries(values)) set[`${group}.${key}`] = value;
       await Guild.updateOne({ guildId: message.guild.id }, { $set: set }, { upsert: true, runValidators: true });
       await recordCase(message, "guard-profile", message.guild.id, a);
+      await configLog(message, "🛡️ Guard Profili Uygulandı", [{ name: "Profil", value: `\`${a}\``, inline: true }]);
       return message.reply(isTurkish ? `✅ ${a} profili uygulandı. Korumaların açık/kapalı durumu korunur.` : `✅ Profile ${a} applied. Guard on/off states were preserved.`);
     }
     if (["aç","ac","open","enable","kapat","close","disable"].includes(sub) && ["tümü","hepsi","all"].includes(a)) {
       const set = Object.fromEntries(Object.keys(GUARDS).filter((key) => key !== "tag").map((key) => [`guards.${key}.enabled`, ["aç","ac","open","enable"].includes(sub)]));
       await Guild.updateOne({ guildId: message.guild.id }, { $set: set }, { upsert: true });
       await recordCase(message, "guard-all", message.guild.id, ["aç","ac","open","enable"].includes(sub)?"aç":"kapat");
+      await configLog(message, ["aç","ac","open","enable"].includes(sub) ? "🛡️ Tüm Korumalar Açıldı" : "🛡️ Tüm Korumalar Kapatıldı",
+        [{ name: "Kapsam", value: "Tag rolü hariç tüm guardlar", inline: true }]);
       return message.reply(isTurkish ? `✅ Tüm güvenlik korumaları ${["aç","ac","open","enable"].includes(sub) ? "açıldı" : "kapatıldı"}. Tag rolü ayrı yönetilir.` : `✅ All security guards ${["aç","ac","open","enable"].includes(sub) ? "enabled" : "disabled"}. Tag role is managed separately.`);
     }
 
@@ -65,12 +77,18 @@ export const commandBase = {
 
     if (["aç","ac","open","enable","kapat","close","disable"].includes(sub)) {
       await Guild.updateOne({ guildId: message.guild.id }, { $set: { [`guards.${key}.enabled`]: ["aç","ac","open","enable"].includes(sub) } }, { upsert: true });
+      await configLog(message, ["aç","ac","open","enable"].includes(sub) ? "🛡️ Koruma Açıldı" : "🛡️ Koruma Kapatıldı",
+        [{ name: "Sistem", value: `${GUARDS[key].name} (\`${key}\`)`, inline: true }]);
       return message.channel.send(`${["aç","ac","open","enable"].includes(sub) ? "🟢" : "🔴"} **${GUARDS[key].name}** ${["aç","ac","open","enable"].includes(sub) ? (isTurkish?"açıldı":"enabled") : (isTurkish?"kapatıldı":"disabled")}.`);
     }
     if (sub === "ceza" || sub === "punish") {
       const mode = Object.hasOwn(PUNISH_EN, b) ? PUNISH_EN[b] : null;
       if (!mode) return message.channel.send(isTurkish ? "❌ Kullanım: `.guard ceza <sistem> <karantina|kick|ban>`" : "❌ Usage: `.guard punish <system> <quarantine|kick|ban>`");
       await Guild.updateOne({ guildId: message.guild.id }, { $set: { [`guards.${key}.punish`]: mode } }, { upsert: true });
+      await configLog(message, "⚖️ Ceza Modu Değişti", [
+        { name: "Sistem", value: `${GUARDS[key].name} (\`${key}\`)`, inline: true },
+        { name: "Yeni mod", value: `\`${mode}\``, inline: true },
+      ]);
       return message.channel.send(isTurkish ? `✅ **${GUARDS[key].name}** ceza modu: **${b}**.` : `✅ **${GUARDS[key].name}** punishment mode: **${b}**.`);
     }
     if (sub === "limit") {
@@ -80,6 +98,10 @@ export const commandBase = {
         return message.channel.send(isTurkish ? "❌ Kullanım: `.guard limit <ban|kick|katılım|susturma> <sayı>`" : "❌ Usage: `.guard limit <ban|kick|joins|timeout> <number>`");
       }
       await Guild.updateOne({ guildId: message.guild.id }, { $set: { [`limits.${field}`]: n } }, { upsert: true });
+      await configLog(message, "📊 Limit Değişti", [
+        { name: "Sistem", value: `\`${field}\``, inline: true },
+        { name: "Yeni limit", value: `\`${n}\``, inline: true },
+      ]);
       return message.channel.send(isTurkish ? `✅ Limit güncellendi: **${field}** = \`${n}\`.` : `✅ Limit updated: **${field}** = \`${n}\`.`);
     }
     return message.channel.send({ embeds: [await statusEmbed(message.guild.id)] });

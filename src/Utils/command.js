@@ -46,16 +46,31 @@ export function assertTarget(message, member, capability) {
 export const reasonText = (args, fallback = "Sebep belirtilmedi") => redactSecrets(args.join(" ").trim() || fallback).slice(0, 400);
 export const auditReason = (message, reason) => `${reason} | ${message.author.id}`.slice(0, 512);
 
+const ACTION_ICON = {
+  ban: "🚫", kick: "👢", timeout: "⏳", untimeout: "🔊", unban: "🔓",
+  warn: "⚠️", "warn-delete": "🗑️", "warn-clear": "🧹", lock: "🔒", unlock: "🔓",
+  "panic-on": "🚨", "panic-off": "✅", "quarantine-role": "⛔", "quarantine-release": "✅",
+  recovery: "♻️", snapshot: "📦", "snapshot-restore": "📦", settings: "⚙️",
+  "command-channel": "📌", safelist: "📋", "tag-role": "🏷️", "guard-all": "🛡️", "guard-profile": "🛡️",
+};
+
 export async function recordCase(message, action, targetId, reason, details = {}) {
   reason = redactSecrets(reason);
   details = redactSecrets(details);
   const targetName = message.guild?.members?.cache?.get(targetId)?.user?.tag
     ?? message.client?.users?.cache?.get(targetId)?.tag
     ?? null;
-  const embed = new EmbedBuilder().setColor(Colors.Blurple).setTitle(`Moderasyon • ${action}`)
+  const icon = ACTION_ICON[action] ?? "🛡️";
+  const detailText = Object.entries(details ?? {})
+    .filter(([, value]) => value !== undefined && value !== null && value !== "")
+    .map(([key, value]) => `\`${key}\`: ${typeof value === "object" ? JSON.stringify(value) : value}`)
+    .join(" · ").slice(0, 1024);
+  const embed = new EmbedBuilder().setColor(Colors.Blurple).setTitle(`${icon} Moderasyon • ${action}`)
     .addFields({ name: "Hedef", value: targetName ? `${targetName} (\`${targetId}\`)` : `<@${targetId}> (\`${targetId}\`)`, inline: true },
       { name: "Yetkili", value: `${message.author.tag} (\`${message.author.id}\`)`, inline: true },
-      { name: "Sebep", value: reason.slice(0, 1024) }).setTimestamp();
+      { name: "Sebep", value: reason.slice(0, 1024) });
+  if (detailText) embed.addFields({ name: "Ayrıntılar", value: detailText });
+  embed.setTimestamp();
   let saved;
   try {
     saved = await Case.create({ guildId: message.guild.id, action, targetId, moderatorId: message.author.id, reason, details });

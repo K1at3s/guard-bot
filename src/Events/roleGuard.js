@@ -33,7 +33,7 @@ export default {
           if (Object.keys(patch).length) await newRole.edit({ ...patch, reason: "Guard: rol ayarları geri alındı" });
           if (entry.changes.some((change) => change.key === "position")) await newRole.setPosition(oldRole.position);
         });
-        await sendLog(guild, "role", new EmbedBuilder().setColor(Colors.Red).setTitle("Rol Koruma")
+        await sendLog(guild, "role", new EmbedBuilder().setColor(Colors.Red).setTitle("🎭 Rol Koruma")
           .setDescription(entry.executor.tag + " • " + role.name)
           .addFields({ name: "Değişen ayarlar", value: changed.join(", ") }, { name: "Ceza", value: res }, { name: "Geri alma", value: restored }).setTimestamp());
         return;

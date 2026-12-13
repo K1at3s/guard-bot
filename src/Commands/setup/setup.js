@@ -1,16 +1,19 @@
 import { UserInputError } from "../../Utils/errors.js";
 import { PermissionsBitField, EmbedBuilder, Colors, ChannelType } from "discord.js";
 import Guild from "../../Database/schemas/Guild.js";
-import { settings, activeGuardBotIds } from "../../Utils/guard.js";
+import { settings, activeGuardBotIds, sendLog } from "../../Utils/guard.js";
 import { report } from "../../Utils/command.js";
 
-// kanal adı -> logs anahtarı
+// kanal adı -> logs anahtarı (emoji adları Discord kanal listesinde görünür)
+const LOG_CATEGORY = "📋・loglar";
 const LOGS = [
-  ["ban-log", "ban"], ["kick-log", "kick"], ["bot-log", "bot"],
-  ["kanal-logu", "channel"], ["rol-logu", "role"], ["emoji-logu", "emoji"],
-  ["sticker-logu", "sticker"], ["webhook-logu", "webhook"], ["sunucu-logu", "server"],
-  ["tag-log", "tag"], ["raid-log", "raid"], ["mesaj-logu", "message"], ["mod-log", "mod"],
-  ["timeout-log", "timeout"],
+  ["🎉・giriş-çıkış-log", "member"], ["💬・mesaj-log", "message"], ["✨・isim-log", "name"],
+  ["⛔・ban-log", "ban"], ["👢・kick-log", "kick"], ["🔒・jail-log", "jail"],
+  ["🚫・ceza-log", "punish"], ["🌐・koruma-log", "guard"], ["🔒・mod-log", "mod"], ["📺・kanal-log", "channel"],
+  ["🎭・rol-log", "role"], ["😊・emoji-log", "emoji"], ["🏷️・sticker-log", "sticker"],
+  ["🪝・webhook-log", "webhook"], ["🌐・sunucu-log", "server"], ["🏷️・tag-log", "tag"],
+  ["🚨・raid-log", "raid"], ["⏳・timeout-log", "timeout"], ["🤖・bot-log", "bot"],
+  ["🔗・davet-log", "invite"], ["📢・ses-log", "voice"],
 ];
 
 export const commandBase = {
@@ -36,10 +39,12 @@ export const commandBase = {
       let category = data.logCategoryId ? guild.channels.cache.get(data.logCategoryId) : null;
       if (!category || category.type !== ChannelType.GuildCategory) {
         category = await guild.channels.create({
-          name: "📋 Bot Logları", type: ChannelType.GuildCategory,
+          name: LOG_CATEGORY, type: ChannelType.GuildCategory,
           permissionOverwrites: privateOverwrites,
         });
         await Guild.updateOne({ guildId: guild.id }, { $set: { logCategoryId: category.id } }, { upsert: true });
+      } else if (category.name !== LOG_CATEGORY) {
+        await category.setName(LOG_CATEGORY, "Guard: log kategori adı güncellendi").catch((err) => log.error(`[Setup] kategori adı: ${err.message}`));
       }
       await category.permissionOverwrites.set(privateOverwrites, "Guard: özel log kategorisi");
 
@@ -51,6 +56,8 @@ export const commandBase = {
         if (ch?.type !== ChannelType.GuildText) ch = null;
         if (!ch) {
           ch = await guild.channels.create({ name, type: ChannelType.GuildText, parent: category.id, permissionOverwrites: privateOverwrites });
+        } else if (ch.name !== name) {
+          await ch.setName(name, "Guard: log kanalı adı güncellendi").catch((err) => log.error(`[Setup] kanal adı (${key}): ${err.message}`));
         }
         await ch.permissionOverwrites.set(privateOverwrites, "Guard: özel log kanalı");
         set[`logs.${key}`] = ch.id;
@@ -62,6 +69,11 @@ export const commandBase = {
       }
       await Guild.updateOne({ guildId: guild.id }, { $set: set }, { upsert: true });
       log.info(`[Setup] ${guild.name}: kurulum tamamlandı (${message.author.tag}).`);
+      await sendLog(guild, "guard", new EmbedBuilder().setColor(Colors.Green)
+        .setTitle("📋 Log Kurulumu Tamamlandı")
+        .setDescription(`**${lines.length}** log kanalı hazır.`)
+        .addFields({ name: "Kurulumu yapan", value: `${message.author.tag} (\`${message.author.id}\`)`, inline: true })
+        .setTimestamp());
       return message.channel.send({ embeds: [new EmbedBuilder().setColor(Colors.Green)
         .setTitle(isTurkish ? "✅ Kurulum Tamamlandı" : "✅ Setup Complete").setDescription(lines.join("\n")).setTimestamp()] });
     } catch (err) {

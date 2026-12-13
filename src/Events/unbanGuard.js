@@ -21,7 +21,7 @@ export default {
       const res = await punish(guild, entry.executor.id, data.guards.ban.punish, `Limit üstü ban kaldırma (${limit}/dk)`);
       const restored = await guild.members.ban(user.id, { reason: "Guard: izinsiz ban kaldırma." }).then(() => "Başarılı").catch(() => "Başarısız");
       await sendLog(guild, "ban", new EmbedBuilder().setColor(Colors.Red)
-        .setTitle("🚫 Ban Koruma").setDescription(`**${entry.executor.tag}** limit üstü ban kaldırdı.`)
+        .setTitle("🔓 Ban Kaldırma Koruması").setDescription(`**${entry.executor.tag}** (\`${entry.executor.id}\`) limit üstü ban kaldırdı.`)
         .addFields(
           { name: "Hedef", value: `${user.tag}`, inline: true },
           { name: "Ceza", value: `\`${res}\``, inline: true }

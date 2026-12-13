@@ -1,7 +1,7 @@
 import { UserInputError } from "../../Utils/errors.js";
 import { PermissionsBitField, EmbedBuilder, Colors } from "discord.js";
 import Guild from "../../Database/schemas/Guild.js";
-import { GUARDS, settings } from "../../Utils/guard.js";
+import { GUARDS, LOG_KEYS, settings } from "../../Utils/guard.js";
 import { MESSAGE_OPTIONS, RAID_OPTIONS, policyValue } from "../../Utils/policy.js";
 import { snowflake, duration, recordCase, report } from "../../Utils/command.js";
 
@@ -35,7 +35,7 @@ export const commandBase = {
       const [sub, key, raw] = args;
       const set = {};
       if (sub === "log") {
-        if (!Object.hasOwn(GUARDS, key) && key !== "mod") throw new UserInputError(isTurkish ? "Geçerli bir koruma sistemi girin." : "Enter a valid guard system.");
+        if (!LOG_KEYS.has(key)) throw new UserInputError(isTurkish ? "Geçerli bir log sistemi girin." : "Enter a valid log system.");
         const channel = message.guild.channels.cache.get(snowflake(raw));
         if (!channel?.isTextBased() || channel.isThread?.()) throw new UserInputError(isTurkish ? "Geçerli log kanalı seçin." : "Select a valid log channel.");
         if (channel.permissionsFor(message.guild.roles.everyone)?.has(PermissionsBitField.Flags.ViewChannel)) throw new UserInputError(isTurkish ? "Log kanalı herkese açık olamaz. Önce @everyone için Kanalı Görüntüle iznini kapatın." : "Log channel cannot be public. Disable View Channel for @everyone first.");
@@ -91,7 +91,10 @@ export const commandBase = {
       value: key === "tag" ? `Rol: ${rl(data?.tagRole)}` : `${ch(data?.logs?.[key])} · ${g(key)?.punish ?? "—"}`,
       inline: true,
     }));
+    const extraLogs = ["member", "name", "voice", "invite", "jail", "punish", "guard"]
+      .map((key) => `\`${key}\`: ${ch(data?.logs?.[key])}`).join("\n");
     fields.push(
+      { name: "🧾 Ek loglar", value: extraLogs || "`—`" },
       { name: "🎖️ Karantina", value: `${rl(data?.quarantineRole)}`, inline: true },
       { name: "📋 Safelist", value: `\`${data?.safelist?.length ?? 0}\` kişi`, inline: true },
       { name: "🔒 Kilit", value: `\`${(data?.disabledChannels?.length ?? 0) + (data?.commandChannels?.length ?? 0)}\` kanal`, inline: true },

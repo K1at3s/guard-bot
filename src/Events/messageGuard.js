@@ -31,7 +31,7 @@ export default {
       if (!entry?.executor || !claimAudit(guild.id, entry, "bulk-delete")) return;
       if (isExempt(guild, entry.executor.id, data)) return logExempt(guild, "message", entry.executor.tag, "toplu mesaj sildi");
       const result = await punish(guild, entry.executor.id, data.guards.message.punish, "İzinsiz toplu mesaj silme");
-      return sendLog(guild, "message", new EmbedBuilder().setColor(Colors.Red).setTitle("Toplu Mesaj Silme")
+      return sendLog(guild, "message", new EmbedBuilder().setColor(Colors.Red).setTitle("🧹 Toplu Mesaj Silme")
         .setDescription(entry.executor.tag + " • " + a.size + " mesaj. Mesaj içeriği geri getirilemez.").addFields({ name: "Ceza", value: result }).setTimestamp());
     }
     let message = b ?? a;
@@ -73,7 +73,7 @@ export default {
         else result = member.moderatable ? await attempt(guild, "Mesaj susturma", () => member.timeout(policy.timeoutMs ?? 600000, "Guard: " + violation)) : "Başarısız: üye susturulamaz";
       }
     }
-    return sendLog(guild, "message", new EmbedBuilder().setColor(Colors.Red).setTitle("Mesaj Koruma • " + violation)
+    return sendLog(guild, "message", new EmbedBuilder().setColor(Colors.Red).setTitle("🛡️ Mesaj Koruma • " + violation)
       .setDescription(message.author.tag + " • " + message.channel.id + (b ? " • Düzenlenen mesaj" : ""))
       .addFields({ name: "Mesaj silme", value: deletion }, { name: "Susturma", value: result }).setTimestamp());
   },

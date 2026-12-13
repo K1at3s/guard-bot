@@ -28,7 +28,7 @@ export default {
       const res = await punish(guild, entry.executor.id, g.punish, `Limit üstü susturma (${limit}/dk)`);
       const reverted = await newMember.timeout(null, "Guard: limit üstü susturma").then(() => "Başarılı").catch(() => "Başarısız");
       await sendLog(guild, "timeout", new EmbedBuilder().setColor(Colors.Red)
-        .setTitle("⏱️ Timeout Koruma").setDescription(`**${entry.executor.tag}** limit üstü susturma attı.`)
+        .setTitle("⏳ Timeout Koruması").setDescription(`**${entry.executor.tag}** (\`${entry.executor.id}\`) limit üstü susturma attı.`)
         .addFields(
           { name: "Hedef", value: `${newMember.user.tag}`, inline: true },
           { name: "Ceza", value: `\`${res}\``, inline: true }

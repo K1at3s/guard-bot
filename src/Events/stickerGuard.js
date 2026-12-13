@@ -21,7 +21,7 @@ export default {
       else if (newSticker) await newSticker.edit({ name: oldSticker.name, description: oldSticker.description, tags: oldSticker.tags, reason: "Guard: sticker geri alma" });
       else await sticker.delete("Guard: izinsiz sticker");
     });
-    return sendLog(guild, "sticker", new EmbedBuilder().setColor(Colors.Red).setTitle("Sticker Koruma").setDescription(entry.executor.tag + " • " + sticker.name)
+    return sendLog(guild, "sticker", new EmbedBuilder().setColor(Colors.Red).setTitle("🏷️ Sticker Koruma").setDescription(entry.executor.tag + " (`" + entry.executor.id + "`) • " + sticker.name)
       .addFields({ name: "Ceza", value: result }, { name: "Geri alma", value: recovery }).setTimestamp());
   },
 };
